@@ -29,7 +29,7 @@ jobs:
         run: |
           VERSION=$(grep '^mod_version=' gradle.properties | cut -d'=' -f2)
           echo "mod_version=$VERSION" >> $GITHUB_OUTPUT
-          MC=$(grep '^minecraft_version=' gradle.properties | cut -d'=' -f2 | tr -d '')
+          MC=$(grep '^minecraft_version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
           echo "release_version=${MC}-${VERSION}" >> $GITHUB_OUTPUT
 
       - name: Setup Gradle
