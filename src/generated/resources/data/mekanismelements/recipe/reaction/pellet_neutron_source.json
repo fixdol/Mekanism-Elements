@@ -7,11 +7,11 @@
   "duration": 25,
   "fluid_input": {
     "amount": 1000,
-    "ingredient": "mekanismelements:beryllium"
+    "fluid": "mekanismelements:beryllium"
   },
   "item_input": {
     "count": 1,
-    "ingredient": "#c:dusts/steel"
+    "tag": "c:dusts/steel"
   },
   "item_output": {
     "id": "mekanismelements:pellet_neutron_source"

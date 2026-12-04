@@ -1,12 +1,12 @@
 {
   "values": {
     "mekanismelements:americium": {
-      "energy": 60000,
-      "maxBurnPerTick": 500
+      "burn_time": 500,
+      "energy": 60000
     },
     "mekanismelements:ammonia": {
-      "energy": 99999,
-      "maxBurnPerTick": 10
+      "burn_time": 10,
+      "energy": 99999
     }
   }
 }

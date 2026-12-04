@@ -6,7 +6,7 @@
   },
   "fluid_input": {
     "amount": 100,
-    "ingredient": "#minecraft:water"
+    "tag": "minecraft:water"
   },
   "output": {
     "amount": 1000,

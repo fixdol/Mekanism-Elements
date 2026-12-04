@@ -1,14 +1,12 @@
 package fixdol.mekanismelements.api.recipes;
 
-import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
-import mekanism.api.recipes.TwoInputMekRecipe;
+import mekanism.api.recipes.MekanismRecipe;
+import java.util.function.BiPredicate;
 import mekanism.api.recipes.ingredients.ChemicalStackIngredient;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 import mekanism.api.recipes.vanilla_input.SingleItemChemicalRecipeInput;
-import net.minecraft.core.TypedInstance;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
@@ -18,7 +16,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class ChemicalDemolitionRecipe extends TwoInputMekRecipe<Item, ItemStack, ItemStackIngredient, Chemical, ChemicalStack, ChemicalStackIngredient, SingleItemChemicalRecipeInput, ItemStackTemplate> {
+public abstract class ChemicalDemolitionRecipe extends MekanismRecipe<SingleItemChemicalRecipeInput> implements BiPredicate<ItemStack, ChemicalStack> {
     private final ItemStackIngredient itemInput;
     private final ChemicalStackIngredient gasInput;
     private final ItemStackTemplate firstOutput;
@@ -62,16 +60,6 @@ public abstract class ChemicalDemolitionRecipe extends TwoInputMekRecipe<Item, I
         return gasInput;
     }
 
-    @Override
-    public ItemStackIngredient getInputA() {
-        return itemInput;
-    }
-
-    @Override
-    public ChemicalStackIngredient getInputB() {
-        return gasInput;
-    }
-
     /**
      * Gets the first output based on the given inputs.
      *
@@ -80,22 +68,21 @@ public abstract class ChemicalDemolitionRecipe extends TwoInputMekRecipe<Item, I
      * @return Output template.
      */
     @Contract(pure = true)
-    public ItemStackTemplate getFirstOutput(TypedInstance<Item> inputItem, TypedInstance<Chemical> inputGas) {
-        return firstOutput;
+    public ItemStack getFirstOutput(ItemStack inputItem, ChemicalStack inputGas) {
+        return firstOutput.create();
     }
 
     @Contract(pure = true)
-    public ItemStackTemplate getSecondOutput(TypedInstance<Item> inputItem, TypedInstance<Chemical> inputGas) {
-        return secondOutput;
+    public ItemStack getSecondOutput(ItemStack inputItem, ChemicalStack inputGas) {
+        return secondOutput.create();
     }
 
     /**
-     * The main output of this recipe, equal to {@link #getFirstOutput(TypedInstance, TypedInstance)}.
+     * The main output of this recipe, equal to {@link #getFirstOutput}.
      */
-    @Override
     @Contract(pure = true)
-    public ItemStackTemplate getOutput(TypedInstance<Item> inputItem, TypedInstance<Chemical> inputGas) {
-        return firstOutput;
+    public ItemStack getOutput(ItemStack inputItem, ChemicalStack inputGas) {
+        return firstOutput.create();
     }
 
     public ItemStackTemplate getFirstOutputRaw() {
@@ -104,6 +91,16 @@ public abstract class ChemicalDemolitionRecipe extends TwoInputMekRecipe<Item, I
 
     public ItemStackTemplate getSecondOutputRaw() {
         return secondOutput;
+    }
+
+    @Override
+    public boolean test(ItemStack itemStack, ChemicalStack otherStack) {
+        return itemInput.test(itemStack) && gasInput.test(otherStack);
+    }
+
+    @Override
+    public boolean isIncomplete() {
+        return itemInput.hasNoMatchingInstances() || gasInput.hasNoMatchingInstances();
     }
 
     @Override
@@ -116,17 +113,16 @@ public abstract class ChemicalDemolitionRecipe extends TwoInputMekRecipe<Item, I
      *
      * @return Representation of the output, <strong>MUST NOT</strong> be modified.
      */
-    public List<ItemStackTemplate> getFirstOutputDefinition() {
-        return Collections.singletonList(firstOutput);
+    public List<ItemStack> getFirstOutputDefinition() {
+        return Collections.singletonList(firstOutput.create());
     }
 
-    public List<ItemStackTemplate> getSecondOutputDefinition() {
-        return Collections.singletonList(secondOutput);
+    public List<ItemStack> getSecondOutputDefinition() {
+        return Collections.singletonList(secondOutput.create());
     }
 
-    @Override
-    public List<ItemStackTemplate> getOutputDefinition() {
-        return List.of(firstOutput, secondOutput);
+    public List<ItemStack> getOutputDefinition() {
+        return List.of(firstOutput.create(), secondOutput.create());
     }
 
     @Override

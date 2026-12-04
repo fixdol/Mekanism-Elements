@@ -6,7 +6,7 @@
   },
   "item_input": {
     "count": 1,
-    "ingredient": "minecraft:compass"
+    "item": "minecraft:compass"
   },
   "main_output": {
     "count": 4,

@@ -11,11 +11,11 @@
   "duration": 100,
   "fluid_input": {
     "amount": 10,
-    "ingredient": "#c:heavy_water"
+    "tag": "c:heavy_water"
   },
   "item_input": {
     "count": 1,
-    "ingredient": "#c:dusts/fluorite"
+    "tag": "c:dusts/fluorite"
   },
   "item_output": {
     "id": "mekanismelements:dust_calcium_oxide"

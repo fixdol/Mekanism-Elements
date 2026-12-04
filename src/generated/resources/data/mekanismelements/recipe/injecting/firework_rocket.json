@@ -6,7 +6,7 @@
   },
   "item_input": {
     "count": 1,
-    "ingredient": "minecraft:firework_rocket"
+    "item": "minecraft:firework_rocket"
   },
   "output": {
     "count": 8,

@@ -16,8 +16,8 @@ public class SeparatingRecipeProvider {
         // Potassium Chloride (fluid, 2 mB) -> Potassium Hydroxide (left, 2 mB) + Chlorine (right, 1 mB)
         ElectrolysisRecipeBuilder.separating(
                 IngredientCreatorAccess.fluid().fromHolder(MSFluids.POTASSIUM_CHLORIDE, 2),
-                MSGases.POTASSIUM_HYDROXIDE.asTemplate(2),
-                MekanismChemicals.CHLORINE.asTemplate(1)
-        ).save(recipeOutput, MekanismElements.rl(basePath + "potassium_chloride"));
+                MSGases.POTASSIUM_HYDROXIDE.asStack(2),
+                MekanismChemicals.CHLORINE.asStack(1)
+        ).build(recipeOutput, MekanismElements.rl(basePath + "potassium_chloride"));
     }
 }

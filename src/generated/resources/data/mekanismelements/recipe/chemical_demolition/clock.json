@@ -6,7 +6,7 @@
   },
   "item_input": {
     "count": 1,
-    "ingredient": "minecraft:clock"
+    "item": "minecraft:clock"
   },
   "main_output": {
     "count": 4,

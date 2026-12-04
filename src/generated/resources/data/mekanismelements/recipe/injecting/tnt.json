@@ -6,7 +6,7 @@
   },
   "item_input": {
     "count": 1,
-    "ingredient": "minecraft:tnt"
+    "item": "minecraft:tnt"
   },
   "output": {
     "count": 8,

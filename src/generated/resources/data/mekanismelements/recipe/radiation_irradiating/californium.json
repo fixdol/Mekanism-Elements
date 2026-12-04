@@ -6,7 +6,7 @@
   },
   "item_input": {
     "count": 5,
-    "ingredient": "mekanismelements:pellet_neutron_source"
+    "item": "mekanismelements:pellet_neutron_source"
   },
   "output": {
     "amount": 50,

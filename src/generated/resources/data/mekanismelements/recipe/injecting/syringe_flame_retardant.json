@@ -6,7 +6,7 @@
   },
   "item_input": {
     "count": 1,
-    "ingredient": "mekanismelements:syringe"
+    "item": "mekanismelements:syringe"
   },
   "output": {
     "id": "mekanismelements:syringe_flame_retardant"

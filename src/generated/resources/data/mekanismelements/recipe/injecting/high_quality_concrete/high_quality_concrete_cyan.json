@@ -6,7 +6,7 @@
   },
   "item_input": {
     "count": 1,
-    "ingredient": "mekanismelements:powder_high_quality_concrete_cyan"
+    "item": "mekanismelements:powder_high_quality_concrete_cyan"
   },
   "output": {
     "id": "mekanismelements:clump_high_quality_concrete_cyan"

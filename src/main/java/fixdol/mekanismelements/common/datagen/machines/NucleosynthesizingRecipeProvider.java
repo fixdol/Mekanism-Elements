@@ -12,7 +12,7 @@ public class NucleosynthesizingRecipeProvider {
         NucleosynthesizingRecipeBuilder.nucleosynthesizing(
                 IngredientCreatorAccess.item().from(MSItems.UNSTABLE_CALIFORNIUM_MIXTURE, 8),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.ANTIMATTER, 1000),
-                MSItems.INGOT_REFINED_CALIFORNIUM.asTemplate(),
+                MSItems.INGOT_REFINED_CALIFORNIUM.asStack(),
                 1000, false
         ).save(recipeOutput, MekanismElements.rl("nucleosynthesizing/ingot_refined_californium"));
         */

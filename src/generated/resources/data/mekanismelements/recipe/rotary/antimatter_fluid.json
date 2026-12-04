@@ -10,7 +10,7 @@
   },
   "fluid_input": {
     "amount": 1,
-    "ingredient": "mekanismelements:antimatter_fluid"
+    "fluid": "mekanismelements:antimatter_fluid"
   },
   "fluid_output": {
     "amount": 1,

@@ -16,77 +16,77 @@ public class ChemicalInfusingRecipeProvider {
         ChemicalChemicalToChemicalRecipeBuilder.chemicalInfusing(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.NITROGEN, 1),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.HYDROGEN, 3),
-                MSGases.AMMONIA.asTemplate(2)
-        ).save(output, MekanismElements.rl(base + "ammonia"));
+                MSGases.AMMONIA.asStack(2)
+        ).build(output, MekanismElements.rl(base + "ammonia"));
 
         // ammonia (1) + nitric_acid (1) -> ammonium_nitrate (1)
         ChemicalChemicalToChemicalRecipeBuilder.chemicalInfusing(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.AMMONIA, 1),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.NITRIC_ACID, 1),
-                MSGases.AMMONIUM_NITRATE.asTemplate(1)
-        ).save(output, MekanismElements.rl(base + "ammonium_nitrate"));
+                MSGases.AMMONIUM_NITRATE.asStack(1)
+        ).build(output, MekanismElements.rl(base + "ammonium_nitrate"));
 
         // nitric_acid (1) + hydrogen_chloride (3) -> aqua_regia (1)
         ChemicalChemicalToChemicalRecipeBuilder.chemicalInfusing(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.NITRIC_ACID, 1),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.HYDROGEN_CHLORIDE, 3),
-                MSGases.AQUA_REGIA.asTemplate(1)
-        ).save(output, MekanismElements.rl(base + "aqua_regia"));
+                MSGases.AQUA_REGIA.asStack(1)
+        ).build(output, MekanismElements.rl(base + "aqua_regia"));
 
         // seawater (10) + chlorine (10) -> bromine (1)
         ChemicalChemicalToChemicalRecipeBuilder.chemicalInfusing(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.SEAWATER, 10),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.CHLORINE, 10),
-                MSGases.BROMINE.asTemplate(1)
-        ).save(output, MekanismElements.rl(base + "bromine"));
+                MSGases.BROMINE.asStack(1)
+        ).build(output, MekanismElements.rl(base + "bromine"));
 
         // nitric_acid (1) + spent_nuclear_waste (1) -> dissolved_spent_nuclear_waste (1)
         ChemicalChemicalToChemicalRecipeBuilder.chemicalInfusing(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.NITRIC_ACID, 1),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.SPENT_NUCLEAR_WASTE, 1),
-                MSGases.DISSOLVED_SPENT_NUCLEAR_WASTE.asTemplate(1)
-        ).save(output, MekanismElements.rl(base + "dissolved_spent_nuclear_waste"));
+                MSGases.DISSOLVED_SPENT_NUCLEAR_WASTE.asStack(1)
+        ).build(output, MekanismElements.rl(base + "dissolved_spent_nuclear_waste"));
 
         // ammonia (1) + methane (1) -> hydrogen_cyanide (1)
         ChemicalChemicalToChemicalRecipeBuilder.chemicalInfusing(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.AMMONIA, 1),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.METHANE, 1),
-                MSGases.HYDROGEN_CYANIDE.asTemplate(1)
-        ).save(output, MekanismElements.rl(base + "hydrogen_cyanide"));
+                MSGases.HYDROGEN_CYANIDE.asStack(1)
+        ).build(output, MekanismElements.rl(base + "hydrogen_cyanide"));
 
         // nitrogen_dioxide (3) + water_vapor (1) -> nitric_acid (2)
         ChemicalChemicalToChemicalRecipeBuilder.chemicalInfusing(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.NITROGEN_DIOXIDE, 3),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.WATER_VAPOR, 1),
-                MSGases.NITRIC_ACID.asTemplate(2)
-        ).save(output, MekanismElements.rl(base + "nitric_acid"));
+                MSGases.NITRIC_ACID.asStack(2)
+        ).build(output, MekanismElements.rl(base + "nitric_acid"));
 
         // ammonia (4) + oxygen (5) -> nitric_oxide (4)
         ChemicalChemicalToChemicalRecipeBuilder.chemicalInfusing(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.AMMONIA, 4),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OXYGEN, 5),
-                MSGases.NITRIC_OXIDE.asTemplate(4)
-        ).save(output, MekanismElements.rl(base + "nitric_oxide"));
+                MSGases.NITRIC_OXIDE.asStack(4)
+        ).build(output, MekanismElements.rl(base + "nitric_oxide"));
 
         // nitric_oxide (2) + oxygen (1) -> nitrogen_dioxide (2)
         ChemicalChemicalToChemicalRecipeBuilder.chemicalInfusing(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.NITRIC_OXIDE, 2),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.OXYGEN, 1),
-                MSGases.NITROGEN_DIOXIDE.asTemplate(2)
-        ).save(output, MekanismElements.rl(base + "nitrogen_dioxide"));
+                MSGases.NITROGEN_DIOXIDE.asStack(2)
+        ).build(output, MekanismElements.rl(base + "nitrogen_dioxide"));
 
         // potassium_hydroxide (1) + hydrogen_cyanide (1) -> potassium_cyanide (1)
         ChemicalChemicalToChemicalRecipeBuilder.chemicalInfusing(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.POTASSIUM_HYDROXIDE, 1),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.HYDROGEN_CYANIDE, 1),
-                MSGases.POTASSIUM_CYANIDE.asTemplate(1)
-        ).save(output, MekanismElements.rl(base + "potassium_cyanide"));
+                MSGases.POTASSIUM_CYANIDE.asStack(1)
+        ).build(output, MekanismElements.rl(base + "potassium_cyanide"));
 
         // potassium_hydroxide (6) + iodine (3) -> potassium_iodide (5)
         ChemicalChemicalToChemicalRecipeBuilder.chemicalInfusing(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.POTASSIUM_HYDROXIDE, 6),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.IODINE, 3),
-                MSGases.POTASSIUM_IODIDE.asTemplate(5)
-        ).save(output, MekanismElements.rl(base + "potassium_iodide"));
+                MSGases.POTASSIUM_IODIDE.asStack(5)
+        ).build(output, MekanismElements.rl(base + "potassium_iodide"));
     }
 }

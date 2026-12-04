@@ -10,7 +10,7 @@
   },
   "fluid_input": {
     "amount": 1,
-    "ingredient": "mekanismelements:potassium_chloride"
+    "fluid": "mekanismelements:potassium_chloride"
   },
   "fluid_output": {
     "amount": 1,

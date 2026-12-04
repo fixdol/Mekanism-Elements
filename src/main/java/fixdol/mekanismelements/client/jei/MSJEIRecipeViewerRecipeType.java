@@ -66,7 +66,7 @@ public class MSJEIRecipeViewerRecipeType<RECIPE extends MekanismRecipe<?>> imple
     }
 
     @Override
-    public @org.jspecify.annotations.Nullable Identifier icon() {
+    public Identifier icon() {
         return icon;
     }
 
@@ -97,7 +97,7 @@ public class MSJEIRecipeViewerRecipeType<RECIPE extends MekanismRecipe<?>> imple
 
     @Override
     public @NotNull Component getTextComponent() {
-        return net.minecraft.network.chat.Component.translatable(description.getTranslationKey());
+        return Component.translatable(description.getTranslationKey());
     }
 }
 

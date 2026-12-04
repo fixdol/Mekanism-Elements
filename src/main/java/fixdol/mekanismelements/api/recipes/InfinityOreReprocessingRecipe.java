@@ -1,14 +1,12 @@
 package fixdol.mekanismelements.api.recipes;
 
-import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
-import mekanism.api.recipes.TwoInputMekRecipe;
+import mekanism.api.recipes.MekanismRecipe;
+import java.util.function.BiPredicate;
 import mekanism.api.recipes.ingredients.ChemicalStackIngredient;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 import mekanism.api.recipes.vanilla_input.SingleItemChemicalRecipeInput;
-import net.minecraft.core.TypedInstance;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
@@ -19,7 +17,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class InfinityOreReprocessingRecipe extends TwoInputMekRecipe<Item, ItemStack, ItemStackIngredient, Chemical, ChemicalStack, ChemicalStackIngredient, SingleItemChemicalRecipeInput, ItemStackTemplate> {
+public abstract class InfinityOreReprocessingRecipe extends MekanismRecipe<SingleItemChemicalRecipeInput> implements BiPredicate<ItemStack, ChemicalStack> {
 
     private final ItemStackIngredient itemInput;
     private final ChemicalStackIngredient chemicalInput;
@@ -63,16 +61,6 @@ public abstract class InfinityOreReprocessingRecipe extends TwoInputMekRecipe<It
         return chemicalInput;
     }
 
-    @Override
-    public ItemStackIngredient getInputA() {
-        return itemInput;
-    }
-
-    @Override
-    public ChemicalStackIngredient getInputB() {
-        return chemicalInput;
-    }
-
     /**
      * Gets a new output based on the given inputs.
      *
@@ -80,14 +68,23 @@ public abstract class InfinityOreReprocessingRecipe extends TwoInputMekRecipe<It
      * @param chemicalInput Specific chemical input.
      * @return Output template.
      */
-    @Override
     @Contract(pure = true)
-    public ItemStackTemplate getOutput(TypedInstance<Item> itemInput, TypedInstance<Chemical> chemicalInput) {
-        return output;
+    public ItemStack getOutput(ItemStack itemInput, ChemicalStack chemicalInput) {
+        return output.create();
     }
 
     public ItemStackTemplate getOutputRaw() {
         return output;
+    }
+
+    @Override
+    public boolean test(ItemStack itemStack, ChemicalStack otherStack) {
+        return itemInput.test(itemStack) && chemicalInput.test(otherStack);
+    }
+
+    @Override
+    public boolean isIncomplete() {
+        return itemInput.hasNoMatchingInstances() || chemicalInput.hasNoMatchingInstances();
     }
 
     @Override
@@ -100,9 +97,8 @@ public abstract class InfinityOreReprocessingRecipe extends TwoInputMekRecipe<It
      *
      * @return Representation of the output, <strong>MUST NOT</strong> be modified.
      */
-    @Override
-    public List<ItemStackTemplate> getOutputDefinition() {
-        return Collections.singletonList(output);
+    public List<ItemStack> getOutputDefinition() {
+        return Collections.singletonList(output.create());
     }
 
     @Override

@@ -15,13 +15,13 @@ public class ActivatingRecipeProvider {
         // Plutonium (gas, 2 mB) -> Americium (gas, 1 mB)
         ChemicalToChemicalRecipeBuilder.activating(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.PLUTONIUM, 2),
-                MSGases.AMERICIUM.asTemplate(1)
-        ).save(recipeOutput, MekanismElements.rl(basePath + "americium"));
+                MSGases.AMERICIUM.asStack(1)
+        ).build(recipeOutput, MekanismElements.rl(basePath + "americium"));
 
         // Uranium Hexafluoride (gas, 2 mB) -> Strontium (gas, 1 mB)
         ChemicalToChemicalRecipeBuilder.activating(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.URANIUM_HEXAFLUORIDE, 2),
-                MSGases.STRONTIUM.asTemplate(1)
-        ).save(recipeOutput, MekanismElements.rl(basePath + "strontium"));
+                MSGases.STRONTIUM.asStack(1)
+        ).build(recipeOutput, MekanismElements.rl(basePath + "strontium"));
     }
 }

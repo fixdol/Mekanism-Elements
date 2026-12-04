@@ -15,13 +15,13 @@ public class CrystallizingRecipeProvider {
         // Beryllium (gas, 1000 mB) -> Dust Beryllium (item)
         ChemicalCrystallizerRecipeBuilder.crystallizing(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.BERYLLIUM, 1000),
-                MSItems.DUST_BERYLLIUM.asTemplate()
-        ).save(recipeOutput, MekanismElements.rl(basePath + "dust_beryllium"));
+                MSItems.DUST_BERYLLIUM.asStack()
+        ).build(recipeOutput, MekanismElements.rl(basePath + "dust_beryllium"));
 
         // Potassium Iodide (gas, 100 mB) -> Tablet Iodine (item)
         ChemicalCrystallizerRecipeBuilder.crystallizing(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.POTASSIUM_IODIDE, 100),
-                MSItems.TABLET_IODINE.asTemplate()
-        ).save(recipeOutput, MekanismElements.rl(basePath + "tablet_iodine"));
+                MSItems.TABLET_IODINE.asStack()
+        ).build(recipeOutput, MekanismElements.rl(basePath + "tablet_iodine"));
     }
 }

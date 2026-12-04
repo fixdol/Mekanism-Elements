@@ -42,7 +42,7 @@ public class SeawaterPumpRecipeViewerType implements IRecipeViewerRecipeType<Sea
     }
 
     @Override
-    public @org.jspecify.annotations.Nullable Identifier icon() {
+    public Identifier icon() {
         return null;
     }
 

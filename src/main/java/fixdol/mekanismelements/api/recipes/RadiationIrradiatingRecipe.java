@@ -1,15 +1,12 @@
 package fixdol.mekanismelements.api.recipes;
 
-import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
-import mekanism.api.chemical.ChemicalStackTemplate;
-import mekanism.api.recipes.TwoInputMekRecipe;
+import mekanism.api.recipes.MekanismRecipe;
+import java.util.function.BiPredicate;
 import mekanism.api.recipes.ingredients.ChemicalStackIngredient;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 import mekanism.api.recipes.vanilla_input.SingleItemChemicalRecipeInput;
-import net.minecraft.core.TypedInstance;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Contract;
@@ -18,21 +15,25 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class RadiationIrradiatingRecipe extends TwoInputMekRecipe<Item, ItemStack, ItemStackIngredient, Chemical, ChemicalStack, ChemicalStackIngredient, SingleItemChemicalRecipeInput, ChemicalStackTemplate> {
+public abstract class RadiationIrradiatingRecipe extends MekanismRecipe<SingleItemChemicalRecipeInput> implements BiPredicate<ItemStack, ChemicalStack> {
     private final ItemStackIngredient itemInput;
     private final ChemicalStackIngredient gasInput;
-    private final ChemicalStackTemplate output;
+    private final ChemicalStack output;
 
     /**
      * @param itemInput Item input.
      * @param gasInput  Chemical input.
      * @param output    Output.
      */
-    public RadiationIrradiatingRecipe(ItemStackIngredient itemInput, ChemicalStackIngredient gasInput, ChemicalStackTemplate output) {
+    public RadiationIrradiatingRecipe(ItemStackIngredient itemInput, ChemicalStackIngredient gasInput, ChemicalStack output) {
         super();
         this.itemInput = Objects.requireNonNull(itemInput, "Item input cannot be null.");
         this.gasInput = Objects.requireNonNull(gasInput, "Chemical input cannot be null.");
-        this.output = Objects.requireNonNull(output, "Output cannot be null.");
+        Objects.requireNonNull(output, "Output cannot be null.");
+        if (output.isEmpty()) {
+            throw new IllegalArgumentException("Output cannot be empty.");
+        }
+        this.output = output.copy();
     }
 
     private Identifier id;
@@ -59,16 +60,6 @@ public abstract class RadiationIrradiatingRecipe extends TwoInputMekRecipe<Item,
         return gasInput;
     }
 
-    @Override
-    public ItemStackIngredient getInputA() {
-        return itemInput;
-    }
-
-    @Override
-    public ChemicalStackIngredient getInputB() {
-        return gasInput;
-    }
-
     /**
      * Gets a new output based on the given inputs.
      *
@@ -76,14 +67,23 @@ public abstract class RadiationIrradiatingRecipe extends TwoInputMekRecipe<Item,
      * @param inputGas  Specific chemical input.
      * @return Output template.
      */
-    @Override
     @Contract(pure = true)
-    public ChemicalStackTemplate getOutput(TypedInstance<Item> inputItem, TypedInstance<Chemical> inputGas) {
-        return output;
+    public ChemicalStack getOutput(ItemStack inputItem, ChemicalStack inputGas) {
+        return output.copy();
     }
 
-    public ChemicalStackTemplate getOutputRaw() {
-        return output;
+    public ChemicalStack getOutputRaw() {
+        return output.copy();
+    }
+
+    @Override
+    public boolean test(ItemStack itemStack, ChemicalStack otherStack) {
+        return itemInput.test(itemStack) && gasInput.test(otherStack);
+    }
+
+    @Override
+    public boolean isIncomplete() {
+        return itemInput.hasNoMatchingInstances() || gasInput.hasNoMatchingInstances();
     }
 
     @Override
@@ -96,8 +96,7 @@ public abstract class RadiationIrradiatingRecipe extends TwoInputMekRecipe<Item,
      *
      * @return Representation of the output, <strong>MUST NOT</strong> be modified.
      */
-    @Override
-    public List<ChemicalStackTemplate> getOutputDefinition() {
+    public List<ChemicalStack> getOutputDefinition() {
         return Collections.singletonList(output);
     }
 

@@ -2,7 +2,7 @@
   "type": "mekanism:evaporating",
   "input": {
     "amount": 1,
-    "ingredient": "mekanismelements:seawater"
+    "fluid": "mekanismelements:seawater"
   },
   "output": {
     "amount": 1,

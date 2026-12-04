@@ -37,13 +37,13 @@ public class InfinityOreReprocessingRecipeProvider {
 
     // Dust
     private static ItemStackTemplate metalDust(PrimaryResource resource) {
-        return MekanismItems.getProcessedResource(ResourceType.DUST, resource).asTemplate(16);
+        return new ItemStackTemplate(MekanismItems.PROCESSED_RESOURCES.get(ResourceType.DUST, resource).asItem(), 16);
     }
 
     // Dirty Dust: es el item que sale del Crusher al procesar la mena vanilla (raw ore),
     // primer eslabon de la cadena de Mekanism antes de Clump/Shard/Crystal/Dust.
     private static ItemLike dirtyDust(PrimaryResource resource) {
-        return MekanismItems.getProcessedResource(ResourceType.DIRTY_DUST, resource);
+        return MekanismItems.PROCESSED_RESOURCES.get(ResourceType.DIRTY_DUST, resource);
     }
 
     public static void buildRecipes(RecipeOutput recipeOutput) {
@@ -56,11 +56,11 @@ public class InfinityOreReprocessingRecipeProvider {
         register(recipeOutput, "dirty_copper", dirtyDust(PrimaryResource.COPPER), MSGases.SEAWATER, 9500, metalDust(PrimaryResource.COPPER));
         register(recipeOutput, "dirty_gold", dirtyDust(PrimaryResource.GOLD), MSGases.SEAWATER, 9500, metalDust(PrimaryResource.GOLD));
         register(recipeOutput, "dirty_iron", dirtyDust(PrimaryResource.IRON), MSGases.SEAWATER, 9500, metalDust(PrimaryResource.IRON));
-        register(recipeOutput, "sulfur_dust", MekanismBlocks.CHARCOAL_BLOCK, MSGases.SEAWATER, 9500, MekanismItems.SULFUR_DUST.asTemplate(16));
-        register(recipeOutput, "fluorite_dust", MekanismItems.FLUORITE_GEM, MSGases.SEAWATER, 9500, MekanismItems.FLUORITE_DUST.asTemplate(16));
+        register(recipeOutput, "sulfur_dust", MekanismBlocks.CHARCOAL_BLOCK, MSGases.SEAWATER, 9500, new ItemStackTemplate(MekanismItems.SULFUR_DUST.asItem(), 16));
+        register(recipeOutput, "fluorite_dust", MekanismItems.FLUORITE_GEM, MSGases.SEAWATER, 9500, new ItemStackTemplate(MekanismItems.FLUORITE_DUST.asItem(), 16));
 
         //mekanism elements
-        register(recipeOutput, "beryllium", INGOT_BERYLLIUM, MSGases.SEAWATER, 9500, DUST_BERYLLIUM.asTemplate(16));
+        register(recipeOutput, "beryllium", INGOT_BERYLLIUM, MSGases.SEAWATER, 9500, new ItemStackTemplate(DUST_BERYLLIUM.asItem(), 16));
     }
 
     private static void register(RecipeOutput recipeOutput, String name, ItemLike itemInput, Holder<Chemical> chemical, int amount, ItemStackTemplate output) {

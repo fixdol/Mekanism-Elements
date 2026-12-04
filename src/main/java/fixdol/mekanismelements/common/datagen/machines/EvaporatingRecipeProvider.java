@@ -14,7 +14,7 @@ public class EvaporatingRecipeProvider {
         // Seawater (fluid, 1 mB) -> Potassium Chloride (fluid, 1 mB)
         FluidToFluidRecipeBuilder.evaporating(
                 IngredientCreatorAccess.fluid().fromHolder(MSFluids.SEAWATER, 1),
-                MSFluids.POTASSIUM_CHLORIDE.asTemplate(1)
-        ).save(recipeOutput, MekanismElements.rl(basePath + "potassium_chloride"));
+                MSFluids.POTASSIUM_CHLORIDE.asStack(1)
+        ).build(recipeOutput, MekanismElements.rl(basePath + "potassium_chloride"));
     }
 }

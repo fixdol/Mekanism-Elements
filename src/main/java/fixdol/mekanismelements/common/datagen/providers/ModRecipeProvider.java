@@ -96,6 +96,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
     @Override
     protected void buildRecipes() {
+        DataGenIngredients.bootstrap(this.registries);
         RecipeOutput recipeOutput = this.output;
 
         // Syringe

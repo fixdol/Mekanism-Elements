@@ -10,7 +10,7 @@
   },
   "fluid_input": {
     "amount": 1,
-    "ingredient": "mekanismelements:nitric_oxide"
+    "fluid": "mekanismelements:nitric_oxide"
   },
   "fluid_output": {
     "amount": 1,

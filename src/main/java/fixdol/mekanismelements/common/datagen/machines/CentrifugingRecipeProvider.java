@@ -14,19 +14,19 @@ public class CentrifugingRecipeProvider {
         // Dissolved Spent Nuclear Waste (100 mB) -> Curium (1 mB)
         ChemicalToChemicalRecipeBuilder.centrifuging(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.DISSOLVED_SPENT_NUCLEAR_WASTE, 100),
-                MSGases.CURIUM.asTemplate(1)
-        ).save(recipeOutput, MekanismElements.rl(basePath + "curium"));
+                MSGases.CURIUM.asStack(1)
+        ).build(recipeOutput, MekanismElements.rl(basePath + "curium"));
 
         // Yttrium (10 mB) -> Helium (1 mB)
         ChemicalToChemicalRecipeBuilder.centrifuging(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.YTTRIUM, 10),
-                MSGases.HELIUM.asTemplate(1)
-        ).save(recipeOutput, MekanismElements.rl(basePath + "helium"));
+                MSGases.HELIUM.asStack(1)
+        ).build(recipeOutput, MekanismElements.rl(basePath + "helium"));
 
         // Iodine (1 mB) -> Xenon (1 mB)
         ChemicalToChemicalRecipeBuilder.centrifuging(
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.IODINE, 1),
-                MSGases.XENON.asTemplate(1)
-        ).save(recipeOutput, MekanismElements.rl(basePath + "xenon"));
+                MSGases.XENON.asStack(1)
+        ).build(recipeOutput, MekanismElements.rl(basePath + "xenon"));
     }
 }

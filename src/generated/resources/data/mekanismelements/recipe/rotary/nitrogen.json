@@ -10,7 +10,7 @@
   },
   "fluid_input": {
     "amount": 1,
-    "ingredient": "mekanismelements:nitrogen"
+    "fluid": "mekanismelements:nitrogen"
   },
   "fluid_output": {
     "amount": 1,

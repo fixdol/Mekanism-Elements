@@ -3,7 +3,7 @@ package fixdol.mekanismelements.common.datagen.providers;
 import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.registries.MSBlocks;
 import fixdol.mekanismelements.common.registries.MSFluids;
-import mekanism.common.block.attribute.AttributeStateActive;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
@@ -102,7 +102,7 @@ public class MSBlockStateProvider extends ModelProvider {
 
     private static void facingBlockState(BlockModelGenerators blockModels, Block block, Identifier inactive, Identifier active) {
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
-              .with(PropertyDispatch.initial(AttributeStateActive.activeProperty)
+              .with(PropertyDispatch.initial((BooleanProperty) block.getStateDefinition().getProperty("active"))
                     .select(false, BlockModelGenerators.plainVariant(inactive))
                     .select(true, BlockModelGenerators.plainVariant(active)))
               .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));

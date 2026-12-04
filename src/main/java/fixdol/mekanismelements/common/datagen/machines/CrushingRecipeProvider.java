@@ -14,7 +14,7 @@ public class CrushingRecipeProvider {
         // Beryllium Ingot -> Beryllium Dust
         ItemStackToItemStackRecipeBuilder.crushing(
                 IngredientCreatorAccess.item().from(MSItems.INGOT_BERYLLIUM),
-                MSItems.DUST_BERYLLIUM.asTemplate()
-        ).save(recipeOutput, MekanismElements.rl(basePath + "beryllium_dust"));
+                MSItems.DUST_BERYLLIUM.asStack()
+        ).build(recipeOutput, MekanismElements.rl(basePath + "beryllium_dust"));
     }
 }

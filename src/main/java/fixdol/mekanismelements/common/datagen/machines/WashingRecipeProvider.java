@@ -1,5 +1,6 @@
 package fixdol.mekanismelements.datagen.machines;
 
+import fixdol.mekanismelements.common.datagen.providers.DataGenIngredients;
 import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.registries.MSGases;
 import mekanism.api.datagen.recipe.builder.FluidChemicalToChemicalRecipeBuilder;
@@ -15,9 +16,9 @@ public class WashingRecipeProvider {
         String basePath = "washing/";
 
         FluidChemicalToChemicalRecipeBuilder.washing(
-                IngredientCreatorAccess.fluid().from(registries.lookupOrThrow(Registries.FLUID), FluidTags.WATER, 100),
+                DataGenIngredients.fluid(FluidTags.WATER, 100),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.AMMONIUM_NITRATE, 1000),
-                MSGases.AMMONIUM_NITRATE_SOLUTION.asTemplate(1000)
-        ).save(recipeOutput, MekanismElements.rl(basePath + "ammonium_nitrate_solution"));
+                MSGases.AMMONIUM_NITRATE_SOLUTION.asStack(1000)
+        ).build(recipeOutput, MekanismElements.rl(basePath + "ammonium_nitrate_solution"));
     }
 }

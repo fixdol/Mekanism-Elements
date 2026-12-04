@@ -6,7 +6,7 @@
   },
   "item_input": {
     "count": 1,
-    "ingredient": "#c:ores/emerald"
+    "tag": "c:ores/emerald"
   },
   "output": {
     "amount": 1000,

@@ -1,4 +1,21 @@
-⚡ Mekanism: Elements — Changelog
+# ⚡ Mekanism: Elements — Changelog
+
+## 🚀 [3.0.21-26.1.2] 04/12/2026 17:44
+
+### Additions
+- Air Compressor and Seawater Pump now update their comparator output.
+
+### Fixes
+- Opening the creative inventory no longer crashes when Patchouli is missing, because Patchouli is now required.
+
+### Changes
+- Now built for the Modern Mekanism 26.1.2 port instead of Mekanism: Version Locked.
+- Requires NeoForge 26.1.2.130 or newer.
+- Patchouli is now required.
+- The minimum JEI version is now 29.54.0.123.
+
+### Lineas de codigo cambiadas
++2472 −2150
 
 🚀 [3.0.20]
 

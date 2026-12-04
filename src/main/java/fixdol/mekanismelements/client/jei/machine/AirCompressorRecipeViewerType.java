@@ -42,7 +42,7 @@ public class AirCompressorRecipeViewerType implements IRecipeViewerRecipeType<Ai
     }
 
     @Override
-    public @org.jspecify.annotations.Nullable Identifier icon() {
+    public Identifier icon() {
         return null;
     }
 

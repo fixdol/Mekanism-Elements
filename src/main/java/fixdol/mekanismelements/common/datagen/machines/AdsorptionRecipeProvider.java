@@ -1,11 +1,12 @@
 package fixdol.mekanismelements.datagen.machines;
 
+import fixdol.mekanismelements.common.datagen.providers.DataGenIngredients;
 import fixdol.mekanismelements.api.recipes.AdsorptionRecipe;
 import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.recipe.impl.AdsorptionIRecipe;
 import mekanism.api.MekanismAPI;
 import mekanism.api.chemical.Chemical;
-import mekanism.api.chemical.ChemicalStackTemplate;
+import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.recipes.ingredients.FluidStackIngredient;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
@@ -39,8 +40,8 @@ public class AdsorptionRecipeProvider {
 
     private static final ResourceKey<Recipe<?>> NO_DEFAULT_ID = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath("if_you_see_this", "you_forgot_an_id"));
 
-    private static ChemicalStackTemplate chemical(HolderGetter<Chemical> chemicals, String namespace, String path, int amount) {
-        return new ChemicalStackTemplate(chemicals.getOrThrow(ResourceKey.create(MekanismAPI.CHEMICAL_REGISTRY_NAME, Identifier.fromNamespaceAndPath(namespace, path))), amount);
+    private static ChemicalStack chemical(HolderGetter<Chemical> chemicals, String namespace, String path, int amount) {
+        return new ChemicalStack(chemicals.getOrThrow(ResourceKey.create(MekanismAPI.CHEMICAL_REGISTRY_NAME, Identifier.fromNamespaceAndPath(namespace, path))), amount);
     }
 
     private static Criterion<?> hasItem(Item item) {
@@ -131,7 +132,7 @@ public class AdsorptionRecipeProvider {
         .save(recipeOutput, MekanismElements.rl("adsorption/iodine"));
 
         new Builder(
-                IngredientCreatorAccess.item().from(items, TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "dusts/charcoal")), 1),
+                DataGenIngredients.item(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "dusts/charcoal")), 1),
                 IngredientCreatorAccess.fluid().fromHolder(COMPRESSED_AIR, 50),
                 chemical(chemicals, "mekanismelements", "nitrogen", 800)
         )
@@ -143,12 +144,12 @@ public class AdsorptionRecipeProvider {
 
         private final ItemStackIngredient itemInput;
         private final FluidStackIngredient fluidInput;
-        private final ChemicalStackTemplate chemOutput;
+        private final ChemicalStack chemOutput;
         private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
         @Nullable
         private String group;
 
-        private Builder(ItemStackIngredient itemInput, FluidStackIngredient fluidInput, ChemicalStackTemplate chemOutput) {
+        private Builder(ItemStackIngredient itemInput, FluidStackIngredient fluidInput, ChemicalStack chemOutput) {
             this.itemInput = itemInput;
             this.fluidInput = fluidInput;
             this.chemOutput = chemOutput;

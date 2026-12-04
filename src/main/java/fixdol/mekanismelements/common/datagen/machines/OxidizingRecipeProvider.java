@@ -15,7 +15,7 @@ public class OxidizingRecipeProvider {
         // Substrate -> Methane (100 mB)
         ItemStackToChemicalRecipeBuilder.oxidizing(
                 IngredientCreatorAccess.item().from(MekanismItems.SUBSTRATE),
-                MSGases.METHANE.asTemplate(100)
-        ).save(recipeOutput, MekanismElements.rl(basePath + "methane"));
+                MSGases.METHANE.asStack(100)
+        ).build(recipeOutput, MekanismElements.rl(basePath + "methane"));
     }
 }

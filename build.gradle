@@ -91,6 +91,11 @@ repositories {
         url = "https://cursemaven.com"
         content { includeGroup "curse.maven" }
     }
+    maven {
+        name = "JitPack"
+        url = "https://jitpack.io"
+        content { includeGroup "com.github.Modern-Mods" }
+    }
     mavenLocal()
     maven {
         name = "Jared's maven"
@@ -115,9 +120,10 @@ repositories {
 }
 
 dependencies {
-    // Mekanism Locked Version Dependencies
-    implementation "curse.maven:mekanism-version-locked-1713956:${mekanism_version_id}"
-    implementation "curse.maven:mekanism-generators-version-locked-1713978:${mekanism_generators_version_id}"
+    // Modern Mekanism (own port, JitPack)
+    implementation("com.github.Modern-Mods:Modern-Mekanism:${modern_mekanism_version}") { transitive = false }
+    // Modern Mekanism Generators
+    implementation("com.github.Modern-Mods:Modern-Mekanism:${modern_mekanism_version}:generators") { transitive = false }
 
     // REI 
     compileOnly "me.shedaniel:RoughlyEnoughItems-api-neoforge:${rei_version}"

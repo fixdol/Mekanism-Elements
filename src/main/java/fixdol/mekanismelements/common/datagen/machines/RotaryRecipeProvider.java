@@ -11,7 +11,7 @@ import mekanism.common.registries.MekanismChemicals;
 import net.minecraft.core.Holder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStackTemplate;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 public class RotaryRecipeProvider {
 
@@ -48,8 +48,8 @@ public class RotaryRecipeProvider {
         RotaryRecipeBuilder.rotary(
                 IngredientCreatorAccess.fluid().fromHolder(fluid, 1),
                 IngredientCreatorAccess.chemicalStack().fromHolder(chemical, 1),
-                chemical.asTemplate(1),
-                new FluidStackTemplate(fluid, 1)
-        ).save(recipeOutput, MekanismElements.rl("rotary/" + name));
+                chemical.asStack(1),
+                new FluidStack(fluid, 1)
+        ).build(recipeOutput, MekanismElements.rl("rotary/" + name));
     }
 }

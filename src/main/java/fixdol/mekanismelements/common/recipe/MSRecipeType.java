@@ -11,11 +11,11 @@ import fixdol.mekanismelements.common.registration.impl.MSRecipeTypeRegistryObje
 import mekanism.api.recipes.FluidToFluidRecipe;
 import mekanism.api.recipes.MekanismRecipe;
 import mekanism.client.MekanismClient;
+import mekanism.common.recipe.MekanismRecipeType;
 import mekanism.common.recipe.lookup.cache.IInputRecipeCache;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -131,21 +131,15 @@ public class MSRecipeType<RECIPE extends MekanismRecipe<?>, INPUT_CACHE extends 
     }
 
     private static RecipeMap getRecipeMap(@Nullable Level level) {
-        if (level instanceof ServerLevel serverLevel) {
-            return serverLevel.recipeAccess().recipeMap();
-        } else if (level != null) {
-            if (level.isClientSide()) {
-                return MekanismClient.clientRecipes();
-            }
-        } else if (FMLEnvironment.getDist().isClient()) {
-            return MekanismClient.clientRecipes();
-        } else {
-            MinecraftServer currentServer = ServerLifecycleHooks.getCurrentServer();
-            if (currentServer != null) {
-                return currentServer.getRecipeManager().recipeMap();
+        if (level == null) {
+            if (FMLEnvironment.getDist().isClient()) {
+                level = MekanismClient.tryGetClientWorld();
+            } else {
+                MinecraftServer currentServer = ServerLifecycleHooks.getCurrentServer();
+                return currentServer == null ? RecipeMap.EMPTY : currentServer.getRecipeManager().recipeMap();
             }
         }
-        return RecipeMap.EMPTY;
+        return level == null ? RecipeMap.EMPTY : MekanismRecipeType.getRecipeMap(level);
     }
 
     public static <I extends RecipeInput, RECIPE_TYPE extends Recipe<I>> Optional<RecipeHolder<RECIPE_TYPE>> getRecipeFor(RecipeType<RECIPE_TYPE> recipeType, I input,

@@ -14,7 +14,7 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class InjectingRecipeProvider {
@@ -26,41 +26,41 @@ public class InjectingRecipeProvider {
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
                 IngredientCreatorAccess.item().from(MSItems.SYRINGE.get()),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.XENON, 1),
-                new ItemStackTemplate(MSItems.ANESTHETIC_SYRINGE.get()),
+                new ItemStack(MSItems.ANESTHETIC_SYRINGE.get()),
                 false
-        ).save(recipeOutput, MekanismElements.rl(basePath + "syringe_anesthetic"));
+        ).build(recipeOutput, MekanismElements.rl(basePath + "syringe_anesthetic"));
 
         // Syringe -> Flame Retardant Syringe (Bromine)
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
                 IngredientCreatorAccess.item().from(MSItems.SYRINGE.get()),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.BROMINE, 1),
-                new ItemStackTemplate(MSItems.FLAME_RETARDANT_SYRINGE.get()),
+                new ItemStack(MSItems.FLAME_RETARDANT_SYRINGE.get()),
                 false
-        ).save(recipeOutput, MekanismElements.rl(basePath + "syringe_flame_retardant"));
+        ).build(recipeOutput, MekanismElements.rl(basePath + "syringe_flame_retardant"));
 
         // Syringe -> Levitation Syringe (Helium)
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
                 IngredientCreatorAccess.item().from(MSItems.SYRINGE.get()),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.HELIUM, 1),
-                new ItemStackTemplate(MSItems.LEVITATION_SYRINGE.get()),
+                new ItemStack(MSItems.LEVITATION_SYRINGE.get()),
                 false
-        ).save(recipeOutput, MekanismElements.rl(basePath + "syringe_levitation"));
+        ).build(recipeOutput, MekanismElements.rl(basePath + "syringe_levitation"));
 
         // TNT -> TNT x8 (Ammonium Nitrate)
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
                 IngredientCreatorAccess.item().from(Items.TNT),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.AMMONIUM_NITRATE, 5),
-                new ItemStackTemplate(Items.TNT, 8),
+                new ItemStack(Items.TNT, 8),
                 false
-        ).save(recipeOutput, MekanismElements.rl(basePath + "tnt"));
+        ).build(recipeOutput, MekanismElements.rl(basePath + "tnt"));
 
         // Firework Rocket -> Firework Rocket x8 (Ammonium Nitrate)
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
                 IngredientCreatorAccess.item().from(Items.FIREWORK_ROCKET),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.AMMONIUM_NITRATE, 5),
-                new ItemStackTemplate(Items.FIREWORK_ROCKET, 8),
+                new ItemStack(Items.FIREWORK_ROCKET, 8),
                 false
-        ).save(recipeOutput, MekanismElements.rl(basePath + "firework_rocket"));
+        ).build(recipeOutput, MekanismElements.rl(basePath + "firework_rocket"));
 
         // High Quality Concrete: Powder -> Clump (Water Vapor)
         buildHighQualityConcreteRecipes(recipeOutput, registries.lookupOrThrow(MekanismAPI.CHEMICAL_REGISTRY_NAME));
@@ -130,10 +130,10 @@ public class InjectingRecipeProvider {
         // Magenta
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
                 IngredientCreatorAccess.item().from(MSItems.HIGH_QUALITY_CONCRETE_POWDER_MAGENTA),
-                IngredientCreatorAccess.chemicalStack().from(chemicals, TagKey.create(MekanismAPI.CHEMICAL_REGISTRY_NAME, Identifier.fromNamespaceAndPath("mekanism", "water_vapor")), 1),
-                new ItemStackTemplate(MSItems.HIGH_QUALITY_CONCRETE_CLUMP_MAGENTA.get()),
+                IngredientCreatorAccess.chemicalStack().from(TagKey.create(MekanismAPI.CHEMICAL_REGISTRY_NAME, Identifier.fromNamespaceAndPath("mekanism", "water_vapor")), 1),
+                new ItemStack(MSItems.HIGH_QUALITY_CONCRETE_CLUMP_MAGENTA.get()),
                 true // per_tick_usage
-        ).save(recipeOutput, MekanismElements.rl(basePath + "high_quality_concrete_magenta"));
+        ).build(recipeOutput, MekanismElements.rl(basePath + "high_quality_concrete_magenta"));
 
         // Alt
         hqcByChemical(recipeOutput, basePath, "high_quality_concrete_magenta_alt",
@@ -145,8 +145,8 @@ public class InjectingRecipeProvider {
         ItemStackChemicalToItemStackRecipeBuilder.injecting(
                 IngredientCreatorAccess.item().from(input),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.WATER_VAPOR, 1),
-                new ItemStackTemplate(output),
+                new ItemStack(output),
                 false
-        ).save(recipeOutput, MekanismElements.rl(basePath + name));
+        ).build(recipeOutput, MekanismElements.rl(basePath + name));
     }
 }

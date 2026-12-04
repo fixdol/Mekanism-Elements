@@ -1,5 +1,6 @@
 package fixdol.mekanismelements.datagen.machines;
 
+import fixdol.mekanismelements.common.datagen.providers.DataGenIngredients;
 import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.registries.MSGases;
 import mekanism.api.datagen.recipe.builder.ChemicalDissolutionRecipeBuilder;
@@ -21,20 +22,18 @@ public class DissolutionRecipeProvider {
 
         // Netherite Dust (item) + Aqua Regia (gas, 1 mB) -> Netherite Acid (gas, 100 mB)
         ChemicalDissolutionRecipeBuilder.dissolution(
-                IngredientCreatorAccess.item().from(items,
-                        ItemTags.create(Identifier.fromNamespaceAndPath("c", "dusts/netherite")), 1),
+                DataGenIngredients.item(ItemTags.create(Identifier.fromNamespaceAndPath("c", "dusts/netherite")), 1),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.AQUA_REGIA, 1),
-                MSGases.NETHERITE_ACID.asTemplate(100),
+                MSGases.NETHERITE_ACID.asStack(100),
                 false
-        ).save(recipeOutput, MekanismElements.rl(basePath + "netherite_acid"));
+        ).build(recipeOutput, MekanismElements.rl(basePath + "netherite_acid"));
 
         // Emerald Ore (item, 1) + Sulfuric Acid (gas, 1 mB) -> Beryllium (gas, 1000 mB) [per_tick_usage = true]
         ChemicalDissolutionRecipeBuilder.dissolution(
-                IngredientCreatorAccess.item().from(items,
-                        ItemTags.create(Identifier.fromNamespaceAndPath("c", "ores/emerald")), 1),
+                DataGenIngredients.item(ItemTags.create(Identifier.fromNamespaceAndPath("c", "ores/emerald")), 1),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.SULFURIC_ACID, 1),
-                MSGases.BERYLLIUM.asTemplate(1000),
+                MSGases.BERYLLIUM.asStack(1000),
                 true
-        ).save(recipeOutput, MekanismElements.rl(basePath + "beryllium"));
+        ).build(recipeOutput, MekanismElements.rl(basePath + "beryllium"));
     }
 }

@@ -6,7 +6,7 @@
   },
   "item_input": {
     "count": 1,
-    "ingredient": "mekanism:block_charcoal"
+    "item": "mekanism:block_charcoal"
   },
   "output": {
     "count": 16,

@@ -6,7 +6,7 @@
   },
   "item_input": {
     "count": 1,
-    "ingredient": "mekanism:dirty_dust_lead"
+    "item": "mekanism:dirty_dust_lead"
   },
   "output": {
     "count": 16,

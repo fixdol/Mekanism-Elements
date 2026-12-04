@@ -2,11 +2,11 @@
   "type": "mekanismelements:adsorption",
   "fluid_input": {
     "amount": 50,
-    "ingredient": "mekanismelements:seawater"
+    "fluid": "mekanismelements:seawater"
   },
   "item_input": {
     "count": 1,
-    "ingredient": "mekanismelements:high_performance_adsorbent_uranium"
+    "item": "mekanismelements:high_performance_adsorbent_uranium"
   },
   "output": {
     "amount": 400,

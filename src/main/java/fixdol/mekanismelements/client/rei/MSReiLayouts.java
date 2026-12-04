@@ -17,19 +17,14 @@ import me.shedaniel.rei.api.common.entry.EntryIngredient;
 import me.shedaniel.rei.api.common.util.EntryIngredients;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import mekanism.api.chemical.ChemicalStack;
-import mekanism.api.chemical.ChemicalStackTemplate;
 import mekanism.client.gui.element.gauge.GaugeType;
 import mekanism.client.gui.element.progress.ProgressType;
 import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.tile.component.config.DataType;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
@@ -46,14 +41,13 @@ final class MSReiLayouts {
     }
 
     static MSReiDisplay adsorption(AdsorptionRecipe recipe) {
-        ContextMap context = context();
-        EntryIngredient item = items(recipe.getItemInput().getRepresentations(context));
+        EntryIngredient item = items(recipe.getItemInput().getRepresentations());
         // The machine consumes the fluid for the whole operation, so show the scaled amount like the JEI category does
-        List<FluidStack> fluids = recipe.getFluidInput().getRepresentations(context).stream()
+        List<FluidStack> fluids = recipe.getFluidInput().getRepresentations().stream()
                 .map(fluid -> fluid.copyWithAmount(fluid.amount() * TileEntityAdsorptionSeparator.BASE_TICKS_REQUIRED))
                 .toList();
         FluidStack fluid = fluids.isEmpty() ? FluidStack.EMPTY : fluids.get(0);
-        ChemicalStack output = firstTemplate(recipe.getOutputDefinition());
+        ChemicalStack output = first(recipe.getOutputDefinition());
         return new MSReiDisplay(MSJEIRecipeType.ADSORPTION_SEPARATOR, List.of(item, fluidEntries(fluids)), List.of(),
                 Optional.ofNullable(recipe.getId()), b -> {
             b.fluidGauge(GaugeType.MEDIUM, DataType.INPUT, 17, 13, fluid);
@@ -68,9 +62,8 @@ final class MSReiLayouts {
     }
 
     static MSReiDisplay chemicalDemolition(ChemicalDemolitionRecipe recipe) {
-        ContextMap context = context();
-        EntryIngredient item = items(recipe.getItemInput().getRepresentations(context));
-        ChemicalStack input = scaled(first(recipe.getGasInput().getRepresentations(context)), TileEntityChemicalDemolitionMachine.BASE_TICKS_REQUIRED);
+        EntryIngredient item = items(recipe.getItemInput().getRepresentations());
+        ChemicalStack input = scaled(first(recipe.getGasInput().getRepresentations()), TileEntityChemicalDemolitionMachine.BASE_TICKS_REQUIRED);
         EntryIngredient first = templates(recipe.getFirstOutputDefinition());
         EntryIngredient second = templates(recipe.getSecondOutputDefinition());
         return new MSReiDisplay(MSJEIRecipeType.CHEMICAL_DEMOLITION_MACHINE, List.of(item), List.of(first, second),
@@ -89,10 +82,9 @@ final class MSReiLayouts {
     }
 
     static MSReiDisplay radiationIrradiating(RadiationIrradiatingRecipe recipe) {
-        ContextMap context = context();
-        EntryIngredient item = items(recipe.getItemInput().getRepresentations(context));
-        ChemicalStack input = scaled(first(recipe.getGasInput().getRepresentations(context)), TileEntityRadiationIrradiator.BASE_TICKS_REQUIRED);
-        ChemicalStack output = firstTemplate(recipe.getOutputDefinition());
+        EntryIngredient item = items(recipe.getItemInput().getRepresentations());
+        ChemicalStack input = scaled(first(recipe.getGasInput().getRepresentations()), TileEntityRadiationIrradiator.BASE_TICKS_REQUIRED);
+        ChemicalStack output = first(recipe.getOutputDefinition());
         return new MSReiDisplay(MSJEIRecipeType.RADIATION_IRRADIATOR, List.of(item), List.of(),
                 Optional.ofNullable(recipe.getId()), b -> {
             b.chemicalGauge(GaugeType.STANDARD, DataType.INPUT, 28, 13, input);
@@ -108,9 +100,8 @@ final class MSReiLayouts {
     }
 
     static MSReiDisplay infinityOreReprocessing(InfinityOreReprocessingRecipe recipe) {
-        ContextMap context = context();
-        EntryIngredient item = items(recipe.getItemInput().getRepresentations(context));
-        ChemicalStack chemical = first(recipe.getChemicalInput().getRepresentations(context));
+        EntryIngredient item = items(recipe.getItemInput().getRepresentations());
+        ChemicalStack chemical = first(recipe.getChemicalInput().getRepresentations());
         EntryIngredient output = templates(recipe.getOutputDefinition());
         return new MSReiDisplay(MSJEIRecipeType.INFINITY_ORE_REPROCESSING, List.of(item), List.of(output),
                 Optional.ofNullable(recipe.getId()), b -> {
@@ -143,16 +134,13 @@ final class MSReiLayouts {
         });
     }
 
-    private static ContextMap context() {
-        return SlotDisplayContext.fromLevel(Minecraft.getInstance().level);
-    }
 
     private static EntryIngredient items(List<ItemStack> stacks) {
         return EntryIngredients.ofItemStacks(stacks);
     }
 
-    private static EntryIngredient templates(List<ItemStackTemplate> templates) {
-        return EntryIngredients.ofItemStacks(templates.stream().map(ItemStackTemplate::create).toList());
+    private static EntryIngredient templates(List<ItemStack> stacks) {
+        return EntryIngredients.ofItemStacks(stacks);
     }
 
     private static EntryIngredient fluidEntries(List<FluidStack> fluids) {
@@ -167,11 +155,8 @@ final class MSReiLayouts {
         return stacks.isEmpty() ? ChemicalStack.EMPTY : stacks.get(0);
     }
 
-    private static ChemicalStack firstTemplate(List<ChemicalStackTemplate> templates) {
-        return templates.isEmpty() ? ChemicalStack.EMPTY : templates.get(0).create();
-    }
 
     private static ChemicalStack scaled(ChemicalStack stack, int ticks) {
-        return stack.isEmpty() ? stack : stack.copyWithAmount((int) Math.min(Integer.MAX_VALUE, (long) stack.amount() * ticks));
+        return stack.isEmpty() ? stack : stack.copyWithAmount(stack.getAmount() * ticks);
     }
 }

@@ -5,6 +5,7 @@
   "refmap": "mekanismelements.refmap.json",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "MixinTileEntityChemicalInfuser",
     "MixinTileEntityGasGenerator",
     "MixinClientTickHandler",
     "MixinComponentBackedChemicalTank",

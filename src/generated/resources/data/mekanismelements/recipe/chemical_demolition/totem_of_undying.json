@@ -6,7 +6,7 @@
   },
   "item_input": {
     "count": 1,
-    "ingredient": "minecraft:totem_of_undying"
+    "item": "minecraft:totem_of_undying"
   },
   "main_output": {
     "count": 20,

@@ -10,7 +10,6 @@ import mekanism.client.gui.element.gauge.GuiGauge;
 import mekanism.client.gui.element.progress.ProgressType;
 import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
-import mekanism.client.recipe_viewer.RecipeViewerUtils;
 import mekanism.client.recipe_viewer.jei.BaseRecipeCategory;
 import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
 import mekanism.common.inventory.container.slot.SlotOverlay;
@@ -22,9 +21,7 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.context.ContextMap;
 import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.Nullable;
 
 public class InfinityOreReprocessingRecipeCategory extends BaseRecipeCategory<InfinityOreReprocessingRecipe> {
 
@@ -38,25 +35,26 @@ public class InfinityOreReprocessingRecipeCategory extends BaseRecipeCategory<In
         itemInput = addSlot(SlotType.INPUT, 21, 17).with(SlotOverlay.MINUS);
         addConstantProgress(ProgressType.LARGE_RIGHT, 64, 40);
         output = addSlot(SlotType.OUTPUT, 116, 36);
-        addElement(new GuiVerticalPowerBar(this, RecipeViewerUtils.FULL_BAR, 164, 15));
+        addElement(new GuiVerticalPowerBar(this, () -> 1.0, 164, 15));
         addSlot(SlotType.POWER, 144, 35).with(SlotOverlay.POWER);
     }
 
     @Override
     public void setRecipe(@NotNull IRecipeLayoutBuilder builder, InfinityOreReprocessingRecipe recipe, @NotNull IFocusGroup focusGroup) {
-        ContextMap slotDisplayContext = getSlotDisplayContext();
-        initItem(builder, RecipeIngredientRole.INPUT, itemInput, recipe.getItemInput().getRepresentations(slotDisplayContext));
-        initChemical(builder, RecipeIngredientRole.INPUT, chemicalInput, recipe.getChemicalInput().getRepresentations(slotDisplayContext));
-        initItem(builder, output, recipe.getOutputDefinition());
+        initItem(builder, RecipeIngredientRole.INPUT, itemInput, recipe.getItemInput().getRepresentations());
+        initChemical(builder, RecipeIngredientRole.INPUT, chemicalInput, recipe.getChemicalInput().getRepresentations());
+        initItem(builder, RecipeIngredientRole.OUTPUT, output, recipe.getOutputDefinition());
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public Codec<InfinityOreReprocessingRecipe> getCodec(ICodecHelper codecHelper, IRecipeManager recipeManager) {
-        return MSRecipeSerializers.INFINITY_ORE_REPROCESSING.get().codec().codec();
+        return (Codec<InfinityOreReprocessingRecipe>) (Codec<?>)
+                MSRecipeSerializers.INFINITY_ORE_REPROCESSING.get().codec().codec();
     }
 
     @Override
-    public @Nullable Identifier getIdentifier(InfinityOreReprocessingRecipe recipe) {
+    public Identifier getRegistryName(InfinityOreReprocessingRecipe recipe) {
         return recipe.getId();
     }
 }

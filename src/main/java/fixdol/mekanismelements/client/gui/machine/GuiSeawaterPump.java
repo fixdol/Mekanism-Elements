@@ -16,8 +16,9 @@ import mekanism.common.util.text.TextUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.fluids.FluidStack;
 
+import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,30 +34,31 @@ public class GuiSeawaterPump extends GuiConfigurableTile<TileEntitySeawaterPump,
         super.addGuiElements();
         addRenderableWidget(new GuiInnerScreen(this, 54, 23, 80, 41, () -> {
             List<Component> list = new ArrayList<>();
-            list.add(EnergyDisplay.of(tile.energyContainer()).getTextComponent());
-            if (tile.fluidTank.isEmpty()) {
+            list.add(EnergyDisplay.of(tile.getEnergyContainer()).getTextComponent());
+            FluidStack fluidStack = tile.fluidTank.getFluid();
+            if (fluidStack.isEmpty()) {
                 list.add(MekanismLang.NO_FLUID.translate());
             } else {
-                list.add(MekanismLang.GENERIC_STORED_MB.translate(tile.fluidTank.resource(), TextUtils.format(tile.fluidTank.amountAsLong())));
+                list.add(MekanismLang.GENERIC_STORED_MB.translate(fluidStack, TextUtils.format(fluidStack.getAmount())));
             }
             return list;
         }));
-        addRenderableWidget(new GuiVerticalPowerBar(this, tile.energyContainer(), 164, 15))
+        addRenderableWidget(new GuiVerticalPowerBar(this, tile.getEnergyContainer(), 164, 15))
                 .warning(WarningTracker.WarningType.NOT_ENOUGH_ENERGY, () -> {
-                    MachineEnergyContainer<TileEntitySeawaterPump> energyContainer = tile.energyContainer();
-                    return energyContainer.getEnergyPerTick() > energyContainer.getAmountAsLong();
+                    MachineEnergyContainer<TileEntitySeawaterPump> energyContainer = tile.getEnergyContainer();
+                    return energyContainer.getEnergyPerTick() > energyContainer.getEnergy();
                 });
-        addRenderableWidget(new GuiFluidGauge(() -> tile.fluidTank, tile::getFluidTanks, GaugeType.STANDARD, this, 6, 13))
-                .warning(WarningTracker.WarningType.NO_SPACE_IN_OUTPUT, () -> tile.fluidTank.getNeededAsInt(FluidResource.of(TileEntitySeawaterPump.SEAWATER_STACK)) < TileEntitySeawaterPump.SEAWATER_STACK.amount());
+        addRenderableWidget(new GuiFluidGauge(() -> tile.fluidTank, () -> tile.getFluidTanks(null), GaugeType.STANDARD, this, 6, 13))
+                .warning(WarningTracker.WarningType.NO_SPACE_IN_OUTPUT, () -> tile.fluidTank.getNeeded() < TileEntitySeawaterPump.SEAWATER_STACK.getAmount());
 
         addRenderableWidget(new GuiEnergyTab(this, () -> {
-            return List.of(EnergyDisplay.of(tile.energyContainer()).getTextComponent());
+            return List.of(EnergyDisplay.of(tile.getEnergyContainer()).getTextComponent());
         }));
     }
 
 
     @Override
-    protected void drawForegroundText(GuiGraphicsExtractor matrix, int mouseX, int mouseY) {
+    protected void drawForegroundText(@Nonnull GuiGraphicsExtractor matrix, int mouseX, int mouseY) {
         renderTitleText(matrix);
         renderInventoryText(matrix);
         super.drawForegroundText(matrix, mouseX, mouseY);

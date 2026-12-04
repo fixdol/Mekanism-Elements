@@ -6,7 +6,7 @@
   },
   "item_input": {
     "count": 1,
-    "ingredient": "mekanism:fluorite_gem"
+    "item": "mekanism:fluorite_gem"
   },
   "output": {
     "count": 16,

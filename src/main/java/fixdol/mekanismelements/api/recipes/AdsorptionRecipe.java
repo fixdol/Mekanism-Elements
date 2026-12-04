@@ -1,16 +1,14 @@
 package fixdol.mekanismelements.api.recipes;
 
 import fixdol.mekanismelements.api.recipes.vanilla_input.SingleItemFluidRecipeInput;
-import mekanism.api.chemical.ChemicalStackTemplate;
-import mekanism.api.recipes.TwoInputMekRecipe;
+import mekanism.api.chemical.ChemicalStack;
+import mekanism.api.recipes.MekanismRecipe;
+import java.util.function.BiPredicate;
 import mekanism.api.recipes.ingredients.FluidStackIngredient;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
-import net.minecraft.core.TypedInstance;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Contract;
 
@@ -18,21 +16,25 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class AdsorptionRecipe extends TwoInputMekRecipe<Item, ItemStack, ItemStackIngredient, Fluid, FluidStack, FluidStackIngredient, SingleItemFluidRecipeInput, ChemicalStackTemplate> {
+public abstract class AdsorptionRecipe extends MekanismRecipe<SingleItemFluidRecipeInput> implements BiPredicate<ItemStack, FluidStack> {
     private final ItemStackIngredient itemInput;
     private final FluidStackIngredient fluidInput;
-    private final ChemicalStackTemplate output;
+    private final ChemicalStack output;
 
     /**
      * @param itemInput  Item input.
      * @param fluidInput Fluid input.
      * @param output     Output.
      */
-    public AdsorptionRecipe(ItemStackIngredient itemInput, FluidStackIngredient fluidInput, ChemicalStackTemplate output) {
+    public AdsorptionRecipe(ItemStackIngredient itemInput, FluidStackIngredient fluidInput, ChemicalStack output) {
         super();
         this.itemInput = Objects.requireNonNull(itemInput, "Item input cannot be null.");
         this.fluidInput = Objects.requireNonNull(fluidInput, "Fluid input cannot be null.");
-        this.output = Objects.requireNonNull(output, "Output cannot be null.");
+        Objects.requireNonNull(output, "Output cannot be null.");
+        if (output.isEmpty()) {
+            throw new IllegalArgumentException("Output cannot be empty.");
+        }
+        this.output = output.copy();
     }
 
     private Identifier id;
@@ -59,16 +61,6 @@ public abstract class AdsorptionRecipe extends TwoInputMekRecipe<Item, ItemStack
         return fluidInput;
     }
 
-    @Override
-    public ItemStackIngredient getInputA() {
-        return itemInput;
-    }
-
-    @Override
-    public FluidStackIngredient getInputB() {
-        return fluidInput;
-    }
-
     /**
      * Gets a new output based on the given inputs.
      *
@@ -76,14 +68,23 @@ public abstract class AdsorptionRecipe extends TwoInputMekRecipe<Item, ItemStack
      * @param inputFluid Specific fluid input.
      * @return Output template.
      */
-    @Override
     @Contract(pure = true)
-    public ChemicalStackTemplate getOutput(TypedInstance<Item> inputItem, TypedInstance<Fluid> inputFluid) {
-        return output;
+    public ChemicalStack getOutput(ItemStack inputItem, FluidStack inputFluid) {
+        return output.copy();
     }
 
-    public ChemicalStackTemplate getOutputRaw() {
-        return output;
+    public ChemicalStack getOutputRaw() {
+        return output.copy();
+    }
+
+    @Override
+    public boolean test(ItemStack itemStack, FluidStack otherStack) {
+        return itemInput.test(itemStack) && fluidInput.test(otherStack);
+    }
+
+    @Override
+    public boolean isIncomplete() {
+        return itemInput.hasNoMatchingInstances() || fluidInput.hasNoMatchingInstances();
     }
 
     @Override
@@ -96,8 +97,7 @@ public abstract class AdsorptionRecipe extends TwoInputMekRecipe<Item, ItemStack
      *
      * @return Representation of the output, <strong>MUST NOT</strong> be modified.
      */
-    @Override
-    public List<ChemicalStackTemplate> getOutputDefinition() {
+    public List<ChemicalStack> getOutputDefinition() {
         return Collections.singletonList(output);
     }
 

@@ -6,9 +6,11 @@ import mekanism.api.MekanismAPI;
 import mekanism.api.MekanismAPITags;
 import mekanism.common.registration.MekanismDeferredHolder;
 import mekanism.common.registration.impl.CreativeTabDeferredRegister;
-import mekanism.common.component.containers.type.ContainerType;
 import mekanism.common.registries.MekanismBlocks;
 import mekanism.common.registries.MekanismCreativeTabs;
+import mekanism.common.util.ChemicalUtil;
+import mekanism.generators.common.MekanismGenerators;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import vazkii.patchouli.api.PatchouliAPI;
 
@@ -32,8 +34,8 @@ public class MSCreativeTab {
                                              !holder.is(MekanismAPITags.Chemicals.HIDDEN_FROM_RECIPE_VIEWERS) && 
                                              !holder.is(MekanismAPI.EMPTY_CHEMICAL_KEY);
                                   })
-                                  .forEach(holder -> output.accept(ContainerType.CHEMICAL.getFilledVariant(MekanismBlocks.CREATIVE_CHEMICAL_TANK.getItemHolder(), holder, null)));
-                                  output.accept(PatchouliAPI.get().getBookStack(MekanismElements.rl("guide")));
+                                  .forEach(holder -> output.accept(ChemicalUtil.getFilledVariant(MekanismBlocks.CREATIVE_CHEMICAL_TANK.getItemHolder(), holder)));
+                          output.accept(PatchouliAPI.get().getBookStack(Identifier.fromNamespaceAndPath(MekanismElements.MODID, "guide")));
                       })
     );
 }

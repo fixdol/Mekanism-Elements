@@ -21,17 +21,17 @@ public class PaintingRecipeProvider {
                 IngredientCreatorAccess.item().from(MSItems.HIGH_QUALITY_CONCRETE_POWDER),
                 IngredientCreatorAccess.chemicalStack().fromHolder(
                         MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(EnumColor.DARK_RED), PIGMENT_RATE),
-                MSItems.HIGH_QUALITY_CONCRETE_POWDER_DARK_RED.asTemplate(),
+                MSItems.HIGH_QUALITY_CONCRETE_POWDER_DARK_RED.asStack(),
                 false
-        ).save(recipeOutput, MekanismElements.rl(basePath + "powder_high_quality_concrete_dark_red"));
+        ).build(recipeOutput, MekanismElements.rl(basePath + "powder_high_quality_concrete_dark_red"));
 
         // powder_high_quality_concrete + aqua pigment (256 mB) -> powder_high_quality_concrete_aqua
         ItemStackChemicalToItemStackRecipeBuilder.painting(
                 IngredientCreatorAccess.item().from(MSItems.HIGH_QUALITY_CONCRETE_POWDER),
                 IngredientCreatorAccess.chemicalStack().fromHolder(
                         MekanismChemicals.PIGMENT_COLOR_LOOKUP.get(EnumColor.AQUA), PIGMENT_RATE),
-                MSItems.HIGH_QUALITY_CONCRETE_POWDER_AQUA.asTemplate(),
+                MSItems.HIGH_QUALITY_CONCRETE_POWDER_AQUA.asStack(),
                 false
-        ).save(recipeOutput, MekanismElements.rl(basePath + "powder_high_quality_concrete_aqua"));
+        ).build(recipeOutput, MekanismElements.rl(basePath + "powder_high_quality_concrete_aqua"));
     }
 }
