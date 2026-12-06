@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="${loader_version_range}"
+loaderVersion="${loader_version}"
 license="${mod_license}"
 issueTrackerURL="${issue_tracker}"
 
@@ -16,14 +16,14 @@ description="${mod_description}"
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"
-    versionRange="${neo_version_range}"
+    versionRange="[${neo_version},)"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="minecraft"
     type="required"
-    versionRange="${minecraft_version_range}"
+    versionRange="[${minecraft_version},)"
     ordering="NONE"
     side="BOTH"
 
@@ -33,14 +33,14 @@ config="mekanismelements.mixins.json"
 [[dependencies.${mod_id}]]
     modId="mekanism"
     type="required"
-    versionRange="${mekanism_version_range}"
+    versionRange="[${mekanism_version},)"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="mekanismgenerators"
     type="required"
-    versionRange="${mekanism_generators_version_range}"
+    versionRange="[${mekanism_version},)"
     ordering="NONE"
     side="BOTH"
 

@@ -1,5 +1,6 @@
 package fixdol.mekanismelements.common.registries;
 
+import mekanism.common.lib.transmitter.TransmissionType;
 import fixdol.mekanismelements.common.MSLang;
 import fixdol.mekanismelements.common.config.MSConfig;
 import fixdol.mekanismelements.common.content.blocktype.MSBlockShapes;
@@ -21,7 +22,7 @@ public class MSBlockTypes {
             .withCustomShape(MSBlockShapes.ADSORPTION_SEPARATOR)
             .withSupportedUpgrades(Upgrade.SPEED, Upgrade.ENERGY, Upgrade.MUFFLING)
             .withComputerSupport("adsorptionSeparator")
-            .withSideConfig(mekanism.common.lib.transmitter.TransmissionType.ITEM, mekanism.common.lib.transmitter.TransmissionType.FLUID, mekanism.common.lib.transmitter.TransmissionType.CHEMICAL, mekanism.common.lib.transmitter.TransmissionType.ENERGY)
+            .withSideConfig(TransmissionType.ITEM, TransmissionType.FLUID, TransmissionType.CHEMICAL, TransmissionType.ENERGY)
             .replace(Attributes.ACTIVE_LIGHT)
             .build();
     public static final MSMachine<TileEntityAirCompressor> AIR_COMPRESSOR = MSMachine.MSMachineBuilder
@@ -31,7 +32,7 @@ public class MSBlockTypes {
             .withEnergyConfig(MSConfig.usageConfig.airCompressor, MSConfig.storageConfig.airCompressor)
             .withSupportedUpgrades(Upgrade.SPEED, Upgrade.ENERGY, Upgrade.MUFFLING)
             .withComputerSupport("airCompressor")
-            .withSideConfig(mekanism.common.lib.transmitter.TransmissionType.ITEM, mekanism.common.lib.transmitter.TransmissionType.CHEMICAL, mekanism.common.lib.transmitter.TransmissionType.ENERGY)
+            .withSideConfig(TransmissionType.ITEM, TransmissionType.CHEMICAL, TransmissionType.ENERGY)
             .replace(Attributes.ACTIVE_LIGHT)
             .build();
     public static final MSMachine<TileEntityChemicalDemolitionMachine> CHEMICAL_DEMOLITION_MACHINE = MSMachine.MSMachineBuilder
@@ -40,7 +41,7 @@ public class MSBlockTypes {
     .withEnergyConfig(MSConfig.usageConfig.adsorptionSeparator, MSConfig.storageConfig.adsorptionSeparator)
     .withSupportedUpgrades(Upgrade.SPEED, Upgrade.ENERGY, Upgrade.MUFFLING)
     .withComputerSupport("chemicalDemolitionMachine")
-    .withSideConfig(mekanism.common.lib.transmitter.TransmissionType.ITEM, mekanism.common.lib.transmitter.TransmissionType.CHEMICAL, mekanism.common.lib.transmitter.TransmissionType.ENERGY)
+    .withSideConfig(TransmissionType.ITEM, TransmissionType.CHEMICAL, TransmissionType.ENERGY)
      .replace(Attributes.ACTIVE_LIGHT)
      .build();
     public static final MSMachine<TileEntityRadiationIrradiator> RADIATION_IRRADIATOR = MSMachine.MSMachineBuilder
@@ -50,7 +51,7 @@ public class MSBlockTypes {
             .withEnergyConfig(MSConfig.usageConfig.radiationIrradiator, MSConfig.storageConfig.radiationIrradiator)
             .withSupportedUpgrades(Upgrade.SPEED, Upgrade.ENERGY, Upgrade.MUFFLING)
             .withComputerSupport("radiationIrradiator")
-            .withSideConfig(mekanism.common.lib.transmitter.TransmissionType.ITEM, mekanism.common.lib.transmitter.TransmissionType.CHEMICAL, mekanism.common.lib.transmitter.TransmissionType.ENERGY)
+            .withSideConfig(TransmissionType.ITEM, TransmissionType.CHEMICAL, TransmissionType.ENERGY)
             .replace(Attributes.ACTIVE_FULL_LIGHT)
             .build();
     // public static final MSMachine<TileEntityOrganicLiquidExtractor> ORGANIC_LIQUID_EXTRACTOR = MSMachine.MSMachineBuilder
@@ -68,7 +69,7 @@ public class MSBlockTypes {
             .withEnergyConfig(MSConfig.usageConfig.seawaterPump, MSConfig.storageConfig.seawaterPump)
             .withSupportedUpgrades(Upgrade.SPEED, Upgrade.ENERGY)
             .withComputerSupport("seawaterPump")
-            .withSideConfig(mekanism.common.lib.transmitter.TransmissionType.ITEM, mekanism.common.lib.transmitter.TransmissionType.FLUID, mekanism.common.lib.transmitter.TransmissionType.ENERGY)
+            .withSideConfig(TransmissionType.ITEM, TransmissionType.FLUID, TransmissionType.ENERGY)
             .replace(Attributes.ACTIVE)
             .build();
     public static final MSMachine<TileEntityInfinityOreReprocessing> INFINITY_ORE_REPROCESSING = MSMachine.MSMachineBuilder
@@ -78,7 +79,7 @@ public class MSBlockTypes {
         .withEnergyConfig(MSConfig.usageConfig.infinityOreReprocessing, MSConfig.storageConfig.infinityOreReprocessing)
         .withSupportedUpgrades(Upgrade.SPEED, Upgrade.ENERGY, Upgrade.MUFFLING)
         .withComputerSupport("infinityOreReprocessing")
-        .withSideConfig(mekanism.common.lib.transmitter.TransmissionType.ITEM, mekanism.common.lib.transmitter.TransmissionType.CHEMICAL, mekanism.common.lib.transmitter.TransmissionType.ENERGY)
+        .withSideConfig(TransmissionType.ITEM, TransmissionType.CHEMICAL, TransmissionType.ENERGY)
         .replace(Attributes.ACTIVE_LIGHT)
         .build();
 

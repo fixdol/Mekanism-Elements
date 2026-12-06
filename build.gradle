@@ -86,80 +86,78 @@ sourceSets.main.resources {
 }
 
 repositories {
-    maven {
-        name = "CurseMaven"
-        url = "https://cursemaven.com"
-        content { includeGroup "curse.maven" }
-    }
-    maven {
-        name = "JitPack"
-        url = "https://jitpack.io"
-        content { includeGroup "com.github.Modern-Mods" }
-    }
+    mavenCentral()
     mavenLocal()
     maven {
+        name = 'CurseMaven'
+        url = 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
+    maven {
+        name = 'JitPack'
+        url = 'https://jitpack.io'
+        content { includeGroup 'com.github.Modern-Mods' }
+    }
+    // JEI
+    maven {
         name = "Jared's maven"
-        url = "https://maven.blamejared.com/"
+        url = 'https://maven.blamejared.com/'
+        content { includeGroup 'mezz.jei' }
     }
+    // REI
     maven {
-        name = "ModMaven"
-        url = "https://modmaven.dev"
+        name = 'Shedaniel'
+        url = 'https://maven.shedaniel.me/'
+        content { includeGroupAndSubgroups 'me.shedaniel' }
     }
+    // Architectury (needed by REI)
     maven {
-        name = "TerraformersMC"
-        url = "https://maven.terraformersmc.com/"
-    }
-    maven {
-        name = "Shedaniel"
-        url = "https://maven.shedaniel.me/"
-    }
-    maven {
-        name = "Architectury"
-        url = "https://maven.architectury.dev/"
+        name = 'Architectury'
+        url = 'https://maven.architectury.dev/'
+        content { includeGroup 'dev.architectury' }
     }
 }
 
 dependencies {
     // Modern Mekanism (own port, JitPack)
     implementation("com.github.Modern-Mods:Modern-Mekanism:${modern_mekanism_version}") { transitive = false }
-    // Modern Mekanism Generators
+
+    // Modern Mekanism Generators (own port, JitPack)
     implementation("com.github.Modern-Mods:Modern-Mekanism:${modern_mekanism_version}:generators") { transitive = false }
 
-    // REI 
+    // REI api
     compileOnly "me.shedaniel:RoughlyEnoughItems-api-neoforge:${rei_version}"
+
+    // REI default plugin
     compileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:${rei_version}"
-    
-    // JEI
+
+    // JEI api
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+
+    // JEI runtime
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 
     // Patchouli (beta build for 26.1.2, CurseForge only)
     implementation "curse.maven:patchouli-306770:${patchouli_version_id}"
-
-
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
 // A missing property will result in an error. Properties are expanded using ${} Groovy notation.
 tasks.withType(ProcessResources).configureEach {
     var replaceProperties = [
-            minecraft_version      : minecraft_version,
-            minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
-            neo_version_range      : neo_version_range,
-            loader_version_range   : loader_version_range,
-            mod_id                 : mod_id,
-            mod_name               : mod_name,
-            mod_license            : mod_license,
-            mod_version            : mod_version,
-            mod_authors            : mod_authors,
-            mod_description         : mod_description,
-            mekanism_generators_version_range: mekanism_generators_version_range,
-            mekanism_version_range  : mekanism_version_range,
-            patchouli_version_range : patchouli_version_range,
-            patchouli_version       : patchouli_version,
-            jei_version             : jei_version,
-            issue_tracker           : issue_tracker,
+            minecraft_version : minecraft_version,
+            neo_version       : neo_version,
+            loader_version    : loader_version,
+            mod_id            : mod_id,
+            mod_name          : mod_name,
+            mod_license       : mod_license,
+            mod_version       : mod_version,
+            mod_authors       : mod_authors,
+            mod_description   : mod_description,
+            mekanism_version  : mekanism_version,
+            patchouli_version : patchouli_version,
+            jei_version       : jei_version,
+            issue_tracker     : issue_tracker,
     ]
 
     inputs.properties replaceProperties

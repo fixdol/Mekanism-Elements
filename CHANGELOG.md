@@ -1,5 +1,19 @@
 # ⚡ Mekanism: Elements — Changelog
 
+## 🚀 [3.0.22-26.1.2] 06/12/2026 17:52
+
+### Additions
+-
+
+### Fixes
+-
+
+### Changes
+- Built for Modern Mekanism 10.8.1.
+
+### Lineas de codigo cambiadas
++71 −82
+
 ## 🚀 [3.0.21-26.1.2] 04/12/2026 17:44
 
 ### Additions
