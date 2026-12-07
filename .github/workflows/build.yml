@@ -99,6 +99,7 @@ jobs:
               gameVersionNames: [$mc, $loader, "Client", "Server"],
               relations: {projects: [
                 {slug: "modern-mekanism", type: "requiredDependency"},
+                {slug: "modern-mekanism-generators", type: "requiredDependency"},
                 {slug: "patchouli", type: "requiredDependency"}]}}')
           echo "Uploading $jar to CurseForge as a $RELEASE_TYPE for $LOADER_NAME $MC"
           curl -sS --fail-with-body -X POST \

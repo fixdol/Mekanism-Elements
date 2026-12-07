@@ -1,5 +1,19 @@
 # ⚡ Mekanism: Elements — Changelog
 
+## 🚀 [3.0.23-26.1.2] 07/12/2026 16:12
+
+### Additions
+-
+
+### Fixes
+- Modern Mekanism: Generators is now listed as a required dependency.
+
+### Changes
+- Now requires Modern Mekanism 10.8.2 or newer.
+
+### Lineas de codigo cambiadas
++4 −3
+
 ## 🚀 [3.0.22-26.1.2] 06/12/2026 17:52
 
 ### Additions
