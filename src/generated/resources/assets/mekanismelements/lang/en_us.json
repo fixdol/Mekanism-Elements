@@ -178,7 +178,7 @@
   "description.mekanismelements.infinity_ore_reprocessing": "This machine reprocesses chemicals back into their raw material components.",
   "description.mekanismelements.organic_liquid_extractor": "A machine to extract organic liquids from mobs.",
   "description.mekanismelements.radiation_irradiator": "This machine can irradiate radiation efficiently.",
-  "description.mekanismelements.seawater_pump": "This pump can be used to extract seawater in the ocean biome.",
+  "description.mekanismelements.seawater_pump": "This pump extracts seawater in ocean biomes by default. Modpacks can change where it works.",
   "effect.mekanismelements.good_sleep": "Good Sleep",
   "effect.mekanismelements.radiation_resistance": "Radiation Resistance",
   "effect.mekanismelements.sensory_paralysis": "Sensory Paralysis",

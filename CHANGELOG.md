@@ -1,5 +1,24 @@
 # ⚡ Mekanism: Elements — Changelog
 
+## 🚀 [3.0.30-26.1.2] 10/12/2026 19:12
+
+### Additions
+- Seawater Pump: new config (`MekanismElements-General.toml`) to blacklist or whitelist biomes and dimensions, for example to let it work in rivers or in a dimension without oceans.
+- New tags `mekanismelements:biomes/blacklist`, `mekanismelements:biomes/whitelist`, `mekanismelements:dimensions/blacklist` and `mekanismelements:dimensions/whitelist` for modpacks.
+- Nitrogen is now part of the common `c:nitrogen` chemical tag, which improves compatibility with Evolved Mekanism.
+
+### Fixes
+- The Chemical Infuser now accepts radioactive inputs such as Spent Nuclear Waste, so Nitric Acid can be made.
+- The Seawater Pump now follows its side configuration for energy, items and fluids instead of only accepting energy from one fixed side.
+
+### Changes
+- Config files moved to `config/MekanismElements/`. Your existing settings are moved there automatically.
+- Check the side configuration of already placed Seawater Pumps: cables and pipes must be on a configured side.
+- The Ammonia recipe accepts any nitrogen from the `c:nitrogen` chemical tag.
+
+### Lineas de codigo cambiadas
++207 −25
+
 ## 🚀 [3.0.23-26.1.2] 07/12/2026 16:12
 
 ### Additions

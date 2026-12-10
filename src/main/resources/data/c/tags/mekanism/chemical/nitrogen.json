@@ -1,0 +1,9 @@
+{
+  "values": [
+    "mekanismelements:nitrogen",
+    {
+      "id": "evolvedmekanism:nitrogen",
+      "required": false
+    }
+  ]
+}

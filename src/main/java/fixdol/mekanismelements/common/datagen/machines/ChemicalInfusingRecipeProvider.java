@@ -2,10 +2,13 @@ package fixdol.mekanismelements.datagen.machines;
 
 import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.registries.MSGases;
+import mekanism.api.MekanismAPI;
 import mekanism.api.datagen.recipe.builder.ChemicalChemicalToChemicalRecipeBuilder;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import mekanism.common.registries.MekanismChemicals;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 
 public class ChemicalInfusingRecipeProvider {
 
@@ -14,7 +17,7 @@ public class ChemicalInfusingRecipeProvider {
 
         // nitrogen (1) + hydrogen (3) -> ammonia (2)
         ChemicalChemicalToChemicalRecipeBuilder.chemicalInfusing(
-                IngredientCreatorAccess.chemicalStack().fromHolder(MSGases.NITROGEN, 1),
+                IngredientCreatorAccess.chemicalStack().from(TagKey.create(MekanismAPI.CHEMICAL_REGISTRY_NAME, Identifier.fromNamespaceAndPath("c", "nitrogen")), 1),
                 IngredientCreatorAccess.chemicalStack().fromHolder(MekanismChemicals.HYDROGEN, 3),
                 MSGases.AMMONIA.asStack(2)
         ).build(output, MekanismElements.rl(base + "ammonia"));
