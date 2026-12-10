@@ -47,7 +47,7 @@ import mekanism.common.integration.computer.annotation.WrappingComputerMethod;
 import mekanism.common.capabilities.resolver.BasicCapabilityResolver;
 import mekanism.common.inventory.slot.FluidInventorySlot;
 import mekanism.common.util.FluidUtils;
-import net.minecraft.tags.BiomeTags;
+import fixdol.mekanismelements.common.content.SeawaterPumpLocations;
 import net.minecraft.world.level.material.Fluids;
 
 
@@ -111,33 +111,33 @@ public class TileEntitySeawaterPump extends TileEntityConfigurableMachine implem
     @Nonnull
     @Override
     public IFluidTankHolder getInitialFluidTanks(IContentsListener listener) {
-        FluidTankHelper builder = FluidTankHelper.forSide(this::getDirection);
-        builder.addTank(fluidTank, RelativeSide.TOP);
+        FluidTankHelper builder = FluidTankHelper.forSideWithConfig(this::getDirection, this::getConfig);
+        builder.addTank(fluidTank);
         return builder.build();
     }
 
     @Nonnull
     @Override
     protected IEnergyContainerHolder getInitialEnergyContainers(IContentsListener listener) {
-        EnergyContainerHelper builder = EnergyContainerHelper.forSide(this::getDirection);
-        builder.addContainer(energyContainer, RelativeSide.BACK);
+        EnergyContainerHelper builder = EnergyContainerHelper.forSideWithConfig(this::getDirection, this::getConfig);
+        builder.addContainer(energyContainer);
         return builder.build();
     }
 
     @Nonnull
     @Override
     protected IInventorySlotHolder getInitialInventory(IContentsListener listener) {
-        InventorySlotHelper builder = InventorySlotHelper.forSide(this::getDirection);
-        builder.addSlot(inputSlot = FluidInventorySlot.drain(fluidTank, listener, 28, 20), RelativeSide.TOP);
-        builder.addSlot(outputSlot = OutputInventorySlot.at(listener, 28, 51), RelativeSide.BOTTOM);
-        builder.addSlot(energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 143, 35), RelativeSide.BACK);
+        InventorySlotHelper builder = InventorySlotHelper.forSideWithConfig(this::getDirection, this::getConfig);
+        builder.addSlot(inputSlot = FluidInventorySlot.drain(fluidTank, listener, 28, 20));
+        builder.addSlot(outputSlot = OutputInventorySlot.at(listener, 28, 51));
+        builder.addSlot(energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 143, 35));
         return builder.build();
     }
 
     @Override
     protected void onUpdateServer() {
         super.onUpdateServer();
-        if (this.getLevel().getBiome(this.getBlockPos()).is(BiomeTags.IS_OCEAN)) {
+        if (SeawaterPumpLocations.canPump(this.getLevel(), this.getBlockPos())) {
             BlockPos belowPos = this.getBlockPos().below();
             BlockState belowState = this.getLevel().getBlockState(belowPos);
             if (belowState.getFluidState().isSource() && belowState.getFluidState().getType() == Fluids.WATER) {

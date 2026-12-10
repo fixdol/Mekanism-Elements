@@ -1,6 +1,25 @@
-⚡ Mekanism: Elements — Changelog
+# ⚡ Mekanism: Elements — Changelog
 
-🚀 [3.0.1]
+## 🚀 [3.0.30-1.20.1] 10/12/2026 19:12
+
+### Additions
+- Seawater Pump: new config (`MekanismElements-General.toml`) to blacklist or whitelist biomes and dimensions, for example to let it work in rivers or in a dimension without oceans.
+- New tags `mekanismelements:biomes/blacklist`, `mekanismelements:biomes/whitelist`, `mekanismelements:dimensions/blacklist` and `mekanismelements:dimensions/whitelist` for modpacks.
+- Nitrogen is now part of the common `forge:nitrogen` gas tag, which improves compatibility with Evolved Mekanism.
+
+### Fixes
+- The Chemical Infuser now accepts radioactive inputs such as Spent Nuclear Waste, so Nitric Acid can be made.
+- The Seawater Pump now follows its side configuration for energy, items and fluids instead of only accepting energy from one fixed side.
+
+### Changes
+- Config files moved to `config/MekanismElements/`. Your existing settings are moved there automatically.
+- Check the side configuration of already placed Seawater Pumps: cables and pipes must be on a configured side.
+- The Ammonia recipe accepts any nitrogen from the `forge:nitrogen` gas tag.
+
+### Lineas de codigo cambiadas
++239 −40
+
+## 🚀 [3.0.1-1.20.1]
 
 Additions & Changes
 1) REI and EMI support
@@ -15,7 +34,7 @@ Updated JEI to 15.71.0.224.
 
 New runtime_itemlist_mod property in gradle.properties to pick which recipe viewer (jei, emi, rei or none) runs in the dev client.
 
-🚀 [3.0.0]
+## 🚀 [3.0.0-1.20.1]
 
 Ported from Minecraft 1.21.1 to Minecraft 1.20.1.
 

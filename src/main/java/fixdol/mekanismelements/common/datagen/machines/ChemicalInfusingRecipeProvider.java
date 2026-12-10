@@ -3,6 +3,8 @@ package fixdol.mekanismelements.common.datagen.machines;
 import fixdol.mekanismelements.common.datagen.machines.ChemicalInfusingRecipeProvider;
 import java.util.function.Consumer;
 import net.minecraft.data.recipes.FinishedRecipe;
+import mekanism.api.chemical.ChemicalTags;
+import net.minecraft.resources.ResourceLocation;
 import mekanism.api.chemical.gas.GasStack;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import fixdol.mekanismelements.common.registries.MSGases;
@@ -25,7 +27,7 @@ public class ChemicalInfusingRecipeProvider {
 
         // nitrogen (1) + hydrogen (3) -> ammonia (2)
         ChemicalChemicalToChemicalRecipeBuilder.chemicalInfusing(
-                IngredientCreatorAccess.gas().from(MSGases.NITROGEN.get(), 1),
+                IngredientCreatorAccess.gas().from(ChemicalTags.GAS.tag(ResourceLocation.fromNamespaceAndPath("forge", "nitrogen")), 1),
                 IngredientCreatorAccess.gas().from(MekanismGases.HYDROGEN.get(), 3),
                 new GasStack(MSGases.AMMONIA.get(), 2)
         ).build(output, MekanismElements.rl(base + "ammonia"));

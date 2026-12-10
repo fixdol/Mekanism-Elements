@@ -2,7 +2,7 @@
   "type": "mekanism:chemical_infusing",
   "leftInput": {
     "amount": 1,
-    "gas": "mekanismelements:nitrogen"
+    "tag": "forge:nitrogen"
   },
   "output": {
     "amount": 2,

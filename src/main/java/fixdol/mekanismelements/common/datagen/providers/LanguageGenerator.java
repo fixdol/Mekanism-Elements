@@ -164,7 +164,7 @@ public class LanguageGenerator extends LanguageProvider {
         add("description.mekanismelements.chemical_demolition_machine", "A machine that uses chemicals to demolish materials.");
         add("description.mekanismelements.organic_liquid_extractor", "A machine to extract organic liquids from mobs.");
         add("description.mekanismelements.radiation_irradiator", "This machine can irradiate radiation efficiently.");
-        add("description.mekanismelements.seawater_pump", "This pump can be used to extract seawater in the ocean biome.");
+        add("description.mekanismelements.seawater_pump", "This pump extracts seawater in ocean biomes by default. Modpacks can change where it works.");
         add("effect.mekanismelements.good_sleep", "Good Sleep");
         add("effect.mekanismelements.radiation_resistance", "Radiation Resistance");
         add("effect.mekanismelements.sensory_paralysis", "Sensory Paralysis");

@@ -14,6 +14,10 @@ import mekanism.common.capabilities.holder.chemical.ChemicalTankHelper;
 import mekanism.api.chemical.gas.GasStack;
 import net.minecraft.core.Holder;
 import mekanism.common.capabilities.holder.chemical.IChemicalTankHolder;
+import mekanism.api.AutomationType;
+import mekanism.api.chemical.attribute.ChemicalAttributeValidator;
+import java.util.function.Predicate;
+import org.spongepowered.asm.mixin.Unique;
 import mekanism.api.IContentsListener;
 import mekanism.api.chemical.gas.IGasTank;
 import java.util.List;
@@ -46,10 +50,21 @@ public abstract class MixinTileEntityChemicalInfuser extends TileEntityRecipeMac
     public IChemicalTankHolder<Gas, GasStack, IGasTank> getInitialGasTanksRedirect(ChemicalTankHelper instance, IContentsListener listener, IContentsListener recipeCacheListener) {
         ChemicalTankHelper builder = ChemicalTankHelper.forSideGasWithConfig(this::getDirection, this::getConfig);
         TileEntityChemicalInfuser self = (TileEntityChemicalInfuser) (Object) this;
-        builder.addTank(leftTank = ChemicalTankBuilder.GAS.input(MAX_GAS, chemical -> self.containsRecipe(chemical, self.rightTank != null ? self.rightTank.getStack() : GasStack.EMPTY), chemical -> self.containsRecipe(chemical), recipeCacheListener));
-        builder.addTank(rightTank = ChemicalTankBuilder.GAS.input(MAX_GAS, chemical -> self.containsRecipe(chemical, self.leftTank != null ? self.leftTank.getStack() : GasStack.EMPTY), chemical -> self.containsRecipe(chemical), recipeCacheListener));
+        builder.addTank(leftTank = mekanismelements$input(chemical -> self.containsRecipe(chemical, self.rightTank != null ? self.rightTank.getStack() : GasStack.EMPTY), self, recipeCacheListener));
+        builder.addTank(rightTank = mekanismelements$input(chemical -> self.containsRecipe(chemical, self.leftTank != null ? self.leftTank.getStack() : GasStack.EMPTY), self, recipeCacheListener));
         builder.addTank(centerTank = ChemicalTankBuilder.GAS.output(MAX_GAS, recipeCacheListener));
         return builder.build();
     }
-}
 
+
+    // Radioactive gases (spent nuclear waste) are rejected by the default tanks
+    @Unique
+    private static IGasTank mekanismelements$input(Predicate<Gas> insert, TileEntityChemicalInfuser infuser, IContentsListener listener) {
+        return ChemicalTankBuilder.GAS.create(MAX_GAS,
+              (Gas gas, AutomationType automationType) -> automationType != AutomationType.EXTERNAL,
+              (Gas gas, AutomationType automationType) -> insert.test(gas),
+              gas -> infuser.containsRecipe(gas),
+              ChemicalAttributeValidator.ALWAYS_ALLOW,
+              listener);
+    }
+}
