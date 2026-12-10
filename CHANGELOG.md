@@ -1,6 +1,25 @@
-⚡ Mekanism: Elements — Changelog
+# ⚡ Mekanism: Elements — Changelog
 
-🚀 [3.0.19]
+## 🚀 [3.0.30-1.21.1] 10/12/2026 19:12
+
+### Additions
+- Seawater Pump: new config (`MekanismElements-General.toml`) to blacklist or whitelist biomes and dimensions, for example to let it work in rivers or in a dimension without oceans.
+- New tags `mekanismelements:biomes/blacklist`, `mekanismelements:biomes/whitelist`, `mekanismelements:dimensions/blacklist` and `mekanismelements:dimensions/whitelist` for modpacks.
+- Nitrogen is now part of the common `c:nitrogen` chemical tag, which improves compatibility with Evolved Mekanism.
+
+### Fixes
+- The Chemical Infuser now accepts radioactive inputs such as Spent Nuclear Waste, so Nitric Acid can be made.
+- The Seawater Pump now follows its side configuration for energy, items and fluids instead of only accepting energy from one fixed side.
+
+### Changes
+- Config files moved to `config/MekanismElements/`. Your existing settings are moved there automatically.
+- Check the side configuration of already placed Seawater Pumps: cables and pipes must be on a configured side.
+- The Ammonia recipe accepts any nitrogen from the `c:nitrogen` chemical tag.
+
+### Lineas de codigo cambiadas
++221 −37
+
+## 🚀 [3.0.19-1.21.1]
 
 Additions & Changes
 1) EMI and REI support
@@ -20,7 +39,7 @@ Opening a Mekanism: Elements recipe category in JEI while EMI was installed brok
 
 The text of the Air Compressor and the Seawater Pump was cut off at both sides in the recipe viewer. It is now wrapped to the width of the screen.
 
-🚀 [3.0.18]
+## 🚀 [3.0.18-1.21.1]
 
 Bug Fixes
 1) Missing recipes and data
@@ -33,11 +52,11 @@ Additions & Changes
 
 Updated JEI to 19.57.0.451.
 
-🚀 [3.0.17]
+## 🚀 [3.0.17-1.21.1]
 
 Required patchouli 1.21.1-93-NEOFORGE or newer
 
-🚀 [3.0.16]
+## 🚀 [3.0.16-1.21.1]
 
 Additions & Changes
 1) Guide Book
@@ -53,7 +72,7 @@ Translated into all eight languages the mod supports.
 Updated to NeoForge 21.1.240.
 Migrated the build from NeoGradle to ModDevGradle 2.0.146.
 
-🚀 [3.0.15]
+## 🚀 [3.0.15-1.21.1]
 
 Additions & Changes
 1) Chemical Demolition Machine
@@ -78,7 +97,7 @@ The ChemLib recipes are now guarded by a neoforge:mod_loaded condition so they n
 Aqua High-Quality Concrete Slab used minecraft:block/slab as its top model parent instead of minecraft:block/slab_top, so the top slab rendered in the bottom half.
 White High-Quality Concrete Stairs pointed at the plain (gray) stairs model in the facing=south, shape=outer_right variant.
 
-🚀 [3.0.14]
+## 🚀 [3.0.14-1.21.1]
 
 Bug Fixes
 1) Chemical Demolition Machine
@@ -86,7 +105,7 @@ Bug Fixes
 The second output slot was never registered in the item side configuration, so pipes, Logistical Sorters and auto-eject could only ever pull from the first one and the second output had to be taken out by hand.
 Both output slots are now part of the OUTPUT and INPUT_OUTPUT side configuration, so automation can extract both results.
 
-🚀 [3.0.13]
+## 🚀 [3.0.13-1.21.1]
 
 Additions & Changes
 1) Infinity Ore Reprocessing
@@ -94,7 +113,7 @@ Additions & Changes
 Added the crafting recipe for the machine. It had none, so it could not be obtained in survival.
 Crafted from Atomic Alloy, an Ultimate Control Circuit, two Seawater Pumps, an Adsorption Separator and an Ultimate Chemical Tank.
 
-🚀 [3.0.12]
+## 🚀 [3.0.12-1.21.1]
 
 Additions & Changes
 1) Localization
@@ -104,7 +123,7 @@ Added pre-reform Russian (rpr).
 
 Translator: M998__
 
-🚀 [3.0.11]
+## 🚀 [3.0.11-1.21.1]
 
 Additions & Changes
 1) Infinite Ores

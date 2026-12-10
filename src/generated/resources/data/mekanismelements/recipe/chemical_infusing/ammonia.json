@@ -2,7 +2,7 @@
   "type": "mekanism:chemical_infusing",
   "left_input": {
     "amount": 1,
-    "chemical": "mekanismelements:nitrogen"
+    "tag": "c:nitrogen"
   },
   "output": {
     "amount": 2,
