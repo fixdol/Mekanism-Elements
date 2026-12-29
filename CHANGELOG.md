@@ -1,5 +1,10 @@
 # ⚡ Mekanism: Elements — Changelog
 
+## 🚀 [3.0.31-1.20.1] 29/12/2026
+
+### Changes
+- More changes.
+
 ## 🚀 [3.0.30-1.20.1] 10/12/2026 19:12
 
 ### Additions
