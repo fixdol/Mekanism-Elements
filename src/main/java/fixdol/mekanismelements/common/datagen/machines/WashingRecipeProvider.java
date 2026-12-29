@@ -1,11 +1,19 @@
 package fixdol.mekanismelements.datagen.machines;
 
+import fixdol.mekanismelements.common.datagen.providers.DataGenIngredients;
+import mekanism.api.MekanismRegistries;
+import mekanism.api.chemical.ChemicalIds;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
+import net.minecraft.resources.ResourceKey;
+
 import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.registries.MSGases;
 import mekanism.api.datagen.recipe.builder.FluidChemicalToChemicalRecipeBuilder;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 
 public class WashingRecipeProvider {
@@ -13,12 +21,10 @@ public class WashingRecipeProvider {
     public static void buildRecipes(RecipeOutput recipeOutput) {
         String basePath = "washing/";
 
-       
         FluidChemicalToChemicalRecipeBuilder.washing(
-                IngredientCreatorAccess.fluid().from(FluidTags.WATER, 100),
-                IngredientCreatorAccess.chemicalStack().from(MSGases.AMMONIUM_NITRATE.get(), 1000),
-                MSGases.AMMONIUM_NITRATE_SOLUTION.get().getStack(1000)
-        ).build(recipeOutput, ResourceLocation.fromNamespaceAndPath(
-                MekanismElements.MODID, basePath + "ammonium_nitrate_solution"));
+                DataGenIngredients.fluid(FluidTags.WATER, 100),
+                DataGenIngredients.chemical(MSGases.AMMONIUM_NITRATE, 1000),
+                DataGenIngredients.chemicalOutput(MSGases.AMMONIUM_NITRATE_SOLUTION, 1000)
+        ).ignoreUnlockCriteria().save(recipeOutput, MekanismElements.rl(basePath + "ammonium_nitrate_solution"));
     }
 }

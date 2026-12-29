@@ -2,104 +2,84 @@ package fixdol.mekanismelements.common.registries;
 
 import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.gas.MSChemicalConstants;
+import mekanism.api.MekanismRegistries;
+import mekanism.api.chemical.BasicChemical;
 import mekanism.api.chemical.Chemical;
-import mekanism.api.chemical.ChemicalBuilder;
-import mekanism.api.chemical.attribute.ChemicalAttributes;
-import mekanism.common.registration.impl.ChemicalDeferredRegister;
-import mekanism.common.registration.impl.DeferredChemical;
+import mekanism.common.util.DatapackRegistryUtils;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.ResourceKey;
 
+/**
+ * Chemicals are a datapack registry: these are only the keys, the values are generated into
+ * {@code data/mekanismelements/mekanism/chemical} by {@link #bootstrap(BootstrapContext)}.
+ */
 public class MSGases {
-    public static final ChemicalDeferredRegister GASES = new ChemicalDeferredRegister(MekanismElements.MODID);
-
-    public static final DeferredChemical<Chemical> AMERICIUM;
-    public static final DeferredChemical<Chemical> AMMONIA;
-    public static final DeferredChemical<Chemical> AMMONIUM_NITRATE;
-    public static final DeferredChemical<Chemical> AMMONIUM_NITRATE_SOLUTION;
-    public static final DeferredChemical<Chemical> AQUA_REGIA;
-    public static final DeferredChemical<Chemical> BROMINE;
-    public static final DeferredChemical<Chemical> BERYLLIUM;
-    public static final DeferredChemical<Chemical> CALIFORNIUM;
-    public static final DeferredChemical<Chemical> COMPRESSED_AIR;
-    public static final DeferredChemical<Chemical> CURIUM;
-    public static final DeferredChemical<Chemical> DISSOLVED_SPENT_NUCLEAR_WASTE;
-    public static final DeferredChemical<Chemical> HELIUM;
-    public static final DeferredChemical<Chemical> HYDROGEN_CYANIDE;
-    public static final DeferredChemical<Chemical> SUPERHEATED_HELIUM;
-    public static final DeferredChemical<Chemical> IODINE;
-    public static final DeferredChemical<Chemical> METHANE;
-    public static final DeferredChemical<Chemical> NITROGEN_DIOXIDE;
-    public static final DeferredChemical<Chemical> NITRIC_ACID;
-    public static final DeferredChemical<Chemical> NITROGEN;
-    public static final DeferredChemical<Chemical> NETHERITE_ACID;
-    public static final DeferredChemical<Chemical> NITRIC_OXIDE;
-    public static final DeferredChemical<Chemical> POTASSIUM_CHLORIDE;
-    public static final DeferredChemical<Chemical> POTASSIUM_CYANIDE;
-    public static final DeferredChemical<Chemical> POTASSIUM_HYDROXIDE;
-    public static final DeferredChemical<Chemical> POTASSIUM_IODIDE;
-    public static final DeferredChemical<Chemical> SEAWATER;
-    public static final DeferredChemical<Chemical> STRONTIUM;
-    public static final DeferredChemical<Chemical> XENON;
-    public static final DeferredChemical<Chemical> YTTRIUM;
-
-    static {
-        AMERICIUM                     = GASES.register("americium", 13983840);
-        AMMONIA                       = GASES.register(MSChemicalConstants.AMMONIA);
-        AMMONIUM_NITRATE              = GASES.register(MSChemicalConstants.AMMONIUM_NITRATE);
-        AMMONIUM_NITRATE_SOLUTION     = GASES.register(MSChemicalConstants.AMMONIUM_NITRATE_SOLUTION);
-        AQUA_REGIA                    = GASES.register(MSChemicalConstants.AQUA_REGIA);
-        BROMINE                       = GASES.register(MSChemicalConstants.BROMINE);
-        BERYLLIUM                     = GASES.register(MSChemicalConstants.BERYLLIUM);
-        CALIFORNIUM                   = GASES.register("californium", 0x00F08B00);
-        COMPRESSED_AIR                = GASES.register(MSChemicalConstants.COMPRESSED_AIR);
-        CURIUM                        = GASES.register("curium", 15725501);
-        DISSOLVED_SPENT_NUCLEAR_WASTE = GASES.register("dissolved_spent_nuclear_waste", 0x8588b1);
-        HELIUM                        = GASES.register(MSChemicalConstants.HELIUM);
-        HYDROGEN_CYANIDE              = GASES.register(MSChemicalConstants.HYDROGEN_CYANIDE);
-        SUPERHEATED_HELIUM            = GASES.register(MSChemicalConstants.SUPERHEATED_HELIUM);
-        IODINE                        = GASES.register(MSChemicalConstants.IODINE);
-        METHANE                       = GASES.register(MSChemicalConstants.METHANE);
-        NETHERITE_ACID                = GASES.register(MSChemicalConstants.NETHERITE_ACID);
-        NITRIC_ACID                   = GASES.register(MSChemicalConstants.NITRIC_ACID);
-        NITROGEN                      = GASES.register(MSChemicalConstants.NITROGEN);
-        NITROGEN_DIOXIDE              = GASES.register(MSChemicalConstants.NITROGEN_DIOXIDE);
-        NITRIC_OXIDE                  = GASES.register(MSChemicalConstants.NITRIC_OXIDE);
-        POTASSIUM_CHLORIDE            = GASES.register(MSChemicalConstants.POTASSIUM_CHLORIDE);
-        POTASSIUM_CYANIDE             = GASES.register(MSChemicalConstants.POTASSIUM_CYANIDE);
-        POTASSIUM_HYDROXIDE           = GASES.register(MSChemicalConstants.POTASSIUM_HYDROXIDE);
-        POTASSIUM_IODIDE              = GASES.register(MSChemicalConstants.POTASSIUM_IODIDE);
-        SEAWATER                      = GASES.register(MSChemicalConstants.SEAWATER);
-        STRONTIUM                     = GASES.register(MSChemicalConstants.STRONTIUM);
-        XENON                         = GASES.register(MSChemicalConstants.XENON);
-        YTTRIUM                       = GASES.register(MSChemicalConstants.YTTRIUM);
-    }
+    public static final ResourceKey<Chemical> AMERICIUM = key("americium");
+    public static final ResourceKey<Chemical> AMMONIA = MSChemicalConstants.AMMONIA.key();
+    public static final ResourceKey<Chemical> AMMONIUM_NITRATE = MSChemicalConstants.AMMONIUM_NITRATE.key();
+    public static final ResourceKey<Chemical> AMMONIUM_NITRATE_SOLUTION = MSChemicalConstants.AMMONIUM_NITRATE_SOLUTION.key();
+    public static final ResourceKey<Chemical> AQUA_REGIA = MSChemicalConstants.AQUA_REGIA.key();
+    public static final ResourceKey<Chemical> BROMINE = MSChemicalConstants.BROMINE.key();
+    public static final ResourceKey<Chemical> BERYLLIUM = MSChemicalConstants.BERYLLIUM.key();
+    public static final ResourceKey<Chemical> CALIFORNIUM = key("californium");
+    public static final ResourceKey<Chemical> COMPRESSED_AIR = MSChemicalConstants.COMPRESSED_AIR.key();
+    public static final ResourceKey<Chemical> CURIUM = key("curium");
+    public static final ResourceKey<Chemical> DISSOLVED_SPENT_NUCLEAR_WASTE = key("dissolved_spent_nuclear_waste");
+    public static final ResourceKey<Chemical> HELIUM = MSChemicalConstants.HELIUM.key();
+    public static final ResourceKey<Chemical> HYDROGEN_CYANIDE = MSChemicalConstants.HYDROGEN_CYANIDE.key();
+    public static final ResourceKey<Chemical> SUPERHEATED_HELIUM = MSChemicalConstants.SUPERHEATED_HELIUM.key();
+    public static final ResourceKey<Chemical> IODINE = MSChemicalConstants.IODINE.key();
+    public static final ResourceKey<Chemical> METHANE = MSChemicalConstants.METHANE.key();
+    public static final ResourceKey<Chemical> NETHERITE_ACID = MSChemicalConstants.NETHERITE_ACID.key();
+    public static final ResourceKey<Chemical> NITRIC_ACID = MSChemicalConstants.NITRIC_ACID.key();
+    public static final ResourceKey<Chemical> NITROGEN = MSChemicalConstants.NITROGEN.key();
+    public static final ResourceKey<Chemical> NITROGEN_DIOXIDE = MSChemicalConstants.NITROGEN_DIOXIDE.key();
+    public static final ResourceKey<Chemical> NITRIC_OXIDE = MSChemicalConstants.NITRIC_OXIDE.key();
+    public static final ResourceKey<Chemical> POTASSIUM_CHLORIDE = MSChemicalConstants.POTASSIUM_CHLORIDE.key();
+    public static final ResourceKey<Chemical> POTASSIUM_CYANIDE = MSChemicalConstants.POTASSIUM_CYANIDE.key();
+    public static final ResourceKey<Chemical> POTASSIUM_HYDROXIDE = MSChemicalConstants.POTASSIUM_HYDROXIDE.key();
+    public static final ResourceKey<Chemical> POTASSIUM_IODIDE = MSChemicalConstants.POTASSIUM_IODIDE.key();
+    public static final ResourceKey<Chemical> SEAWATER = MSChemicalConstants.SEAWATER.key();
+    public static final ResourceKey<Chemical> STRONTIUM = MSChemicalConstants.STRONTIUM.key();
+    public static final ResourceKey<Chemical> XENON = MSChemicalConstants.XENON.key();
+    public static final ResourceKey<Chemical> YTTRIUM = MSChemicalConstants.YTTRIUM.key();
 
     private MSGases() {
     }
 
-    
-    public static class Coolants {
+    private static ResourceKey<Chemical> key(String name) {
+        return ResourceKey.create(MekanismRegistries.Keys.CHEMICAL, MekanismElements.rl(name));
+    }
 
-
-        public static ChemicalAttributes.CooledCoolant getHeliumCoolant() {
-            return new ChemicalAttributes.CooledCoolant(
-                    SUPERHEATED_HELIUM.get().getAsHolder(), 100, 1.5);
-        }
-
-        public static ChemicalAttributes.HeatedCoolant getHeatedHeliumCoolant() {
-            return new ChemicalAttributes.HeatedCoolant(
-                    HELIUM.get().getAsHolder(), 100);
-        }
-
-        // Ammonium Nitrate Solution coolant
-        // thermalEnthalpy=120, conductivity=0.7 -> enfria mas rapido que Helium pero menos que Sodium
-        public static ChemicalAttributes.CooledCoolant getAmmoniumNitrateSolutionCoolant() {
-            return new ChemicalAttributes.CooledCoolant(
-                    AMMONIUM_NITRATE_SOLUTION.get().getAsHolder(), 120, 0.7);
-        }
-
-        public static ChemicalAttributes.HeatedCoolant getHeatedAmmoniumNitrateSolutionCoolant() {
-            return new ChemicalAttributes.HeatedCoolant(
-                    AMMONIUM_NITRATE_SOLUTION.get().getAsHolder(), 120);
-        }
+    public static void bootstrap(BootstrapContext<Chemical> context) {
+        context.register(AMERICIUM, BasicChemical.builder().tint(0xFFD56060).build());
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.AMMONIA);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.AMMONIUM_NITRATE);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.AMMONIUM_NITRATE_SOLUTION);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.AQUA_REGIA);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.BROMINE);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.BERYLLIUM);
+        context.register(CALIFORNIUM, BasicChemical.builder().tint(0xFFF08B00).build());
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.COMPRESSED_AIR);
+        context.register(CURIUM, BasicChemical.builder().tint(0xFFEFF3BD).build());
+        context.register(DISSOLVED_SPENT_NUCLEAR_WASTE, BasicChemical.builder().tint(0xFF8588B1).build());
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.HELIUM);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.HYDROGEN_CYANIDE);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.SUPERHEATED_HELIUM);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.IODINE);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.METHANE);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.NETHERITE_ACID);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.NITRIC_ACID);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.NITROGEN);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.NITROGEN_DIOXIDE);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.NITRIC_OXIDE);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.POTASSIUM_CHLORIDE);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.POTASSIUM_CYANIDE);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.POTASSIUM_HYDROXIDE);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.POTASSIUM_IODIDE);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.SEAWATER);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.STRONTIUM);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.XENON);
+        DatapackRegistryUtils.registerConstant(context, MSChemicalConstants.YTTRIUM);
     }
 }

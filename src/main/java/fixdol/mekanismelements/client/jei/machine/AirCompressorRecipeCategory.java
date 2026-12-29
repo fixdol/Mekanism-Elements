@@ -1,9 +1,15 @@
 package fixdol.mekanismelements.client.jei.machine;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.MapCodec;
 import fixdol.mekanismelements.client.MSRecipeViewerText;
 import fixdol.mekanismelements.common.registries.MSGases;
-import mekanism.api.chemical.Chemical;
-import mekanism.api.chemical.ChemicalStack;
+import fixdol.mekanismelements.common.tile.machine.TileEntityAirCompressor;
+import mekanism.api.chemical.ChemicalStackTemplate;
+import mekanism.api.recipes.ingredients.chemical.display.ChemicalStackSlotDisplay;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import mekanism.client.gui.element.GuiInnerScreen;
 import mekanism.client.gui.element.gauge.GaugeType;
 import mekanism.client.gui.element.gauge.GuiChemicalGauge;
@@ -18,17 +24,13 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collections;
 import java.util.List;
 
 
 public class AirCompressorRecipeCategory extends BaseRecipeCategory<AirCompressorInfoRecipe> {
-
-    private static final ChemicalStack OUTPUT_STACK =
-            new ChemicalStack((Chemical) MSGases.COMPRESSED_AIR.get(), 200);
 
     private static final List<Component> DESCRIPTION = List.of(
             Component.translatable("description.mekanismelements.air_compressor")
@@ -44,16 +46,25 @@ public class AirCompressorRecipeCategory extends BaseRecipeCategory<AirCompresso
 
     @Override
     public void setRecipe(@NotNull IRecipeLayoutBuilder builder, AirCompressorInfoRecipe recipe, @NotNull IFocusGroup focusGroup) {
-        initChemical(builder, RecipeIngredientRole.OUTPUT, outputGauge, Collections.singletonList(OUTPUT_STACK));
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != null) {
+            initChemical(builder, RecipeIngredientRole.OUTPUT, outputGauge,
+                  new ChemicalStackSlotDisplay(new ChemicalStackTemplate(level.registryAccess().holderOrThrow(MSGases.COMPRESSED_AIR), TileEntityAirCompressor.AIR_PER_OPERATION)));
+        }
     }
 
     @Override
-    public com.mojang.serialization.Codec<AirCompressorInfoRecipe> getCodec(ICodecHelper codecHelper, IRecipeManager recipeManager) {
-        return null;
+    public Codec<AirCompressorInfoRecipe> getCodec(ICodecHelper codecHelper, IRecipeManager recipeManager) {
+        return MapCodec.unitCodec(AirCompressorInfoRecipe.INSTANCE);
     }
 
     @Override
-    public ResourceLocation getRegistryName(AirCompressorInfoRecipe recipe) {
-        return null;
+    public Identifier getIdentifier(AirCompressorInfoRecipe recipe) {
+        return AirCompressorRecipeViewerType.INSTANCE.id();
+    }
+
+    @Override
+    public List<Identifier> getSourceRecipeIds(AirCompressorInfoRecipe recipe) {
+        return List.of();
     }
 }

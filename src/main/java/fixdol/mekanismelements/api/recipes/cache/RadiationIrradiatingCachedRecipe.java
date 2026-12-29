@@ -1,50 +1,48 @@
 package fixdol.mekanismelements.api.recipes.cache;
 
 import fixdol.mekanismelements.api.recipes.RadiationIrradiatingRecipe;
-import mekanism.api.chemical.ChemicalStack;
-import mekanism.api.recipes.cache.CachedRecipe;
-import mekanism.api.recipes.inputs.IInputHandler;
-import mekanism.api.recipes.inputs.ILongInputHandler;
-import mekanism.api.recipes.outputs.IOutputHandler;
-import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.NotNull;
-
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
-import java.util.function.LongSupplier;
+import java.util.function.IntSupplier;
+import mekanism.api.chemical.Chemical;
+import mekanism.api.chemical.ChemicalStack;
+import mekanism.api.chemical.ChemicalStackTemplate;
+import mekanism.api.recipes.cache.CachedRecipe;
+import mekanism.api.recipes.inputs.IInputHandler;
+import mekanism.api.recipes.outputs.IOutputHandler;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import org.jetbrains.annotations.Nullable;
 
+/**
+ * The chemical is used up every tick, the item when the recipe finishes.
+ */
 public class RadiationIrradiatingCachedRecipe extends CachedRecipe<RadiationIrradiatingRecipe> {
-    private final IOutputHandler<ChemicalStack> outputHandler;
-    private final IInputHandler<@NotNull ItemStack> itemInputHandler;
-    private final ILongInputHandler<@NotNull ChemicalStack> gasInputHandler;
-    private final LongSupplier gasUsage;
-    private long gasUsageMultiplier;
+
+    private final IOutputHandler<ChemicalStackTemplate> outputHandler;
+    private final IInputHandler<Item, ItemStack> itemInputHandler;
+    private final IInputHandler<Chemical, ChemicalStack> chemicalInputHandler;
+    private final IntSupplier chemicalUsage;
+    private int chemicalUsageMultiplier;
 
     private ItemStack recipeItem = ItemStack.EMPTY;
-    private ChemicalStack recipeGas = ChemicalStack.EMPTY;
-    private ChemicalStack output = ChemicalStack.EMPTY;
+    private ChemicalStack recipeChemical = ChemicalStack.EMPTY;
+    @Nullable
+    private ChemicalStackTemplate output;
 
-    /**
-     * @param recipe           Recipe.
-     * @param recheckAllErrors Returns {@code true} if processing should be continued even if an error is hit in order to gather all the errors. It is recommended to not
-     *                         do this every tick or if there is no one viewing recipes.
-     * @param itemInputHandler Item input handler.
-     * @param gasInputHandler  Chemical input handler.
-     * @param gasUsage         Chemical usage multiplier.
-     * @param outputHandler    Output handler.
-     */
-    public RadiationIrradiatingCachedRecipe(RadiationIrradiatingRecipe recipe, BooleanSupplier recheckAllErrors, IInputHandler<@NotNull ItemStack> itemInputHandler,
-                                            ILongInputHandler<@NotNull ChemicalStack> gasInputHandler, LongSupplier gasUsage, IOutputHandler<ChemicalStack> outputHandler) {
+    public RadiationIrradiatingCachedRecipe(RadiationIrradiatingRecipe recipe, BooleanSupplier recheckAllErrors, IInputHandler<Item, ItemStack> itemInputHandler,
+          IInputHandler<Chemical, ChemicalStack> chemicalInputHandler, IntSupplier chemicalUsage, IOutputHandler<ChemicalStackTemplate> outputHandler) {
         super(recipe, recheckAllErrors);
         this.itemInputHandler = Objects.requireNonNull(itemInputHandler, "Item input handler cannot be null.");
-        this.gasInputHandler = Objects.requireNonNull(gasInputHandler, "Chemical input handler cannot be null.");
-        this.gasUsage = Objects.requireNonNull(gasUsage, "Chemical usage cannot be null.");
-        this.outputHandler = Objects.requireNonNull(outputHandler, "Input handler cannot be null.");
+        this.chemicalInputHandler = Objects.requireNonNull(chemicalInputHandler, "Chemical input handler cannot be null.");
+        this.chemicalUsage = Objects.requireNonNull(chemicalUsage, "Chemical usage cannot be null.");
+        this.outputHandler = Objects.requireNonNull(outputHandler, "Output handler cannot be null.");
     }
 
     @Override
     protected void setupVariableValues() {
-        gasUsageMultiplier = Math.max(gasUsage.getAsLong(), 0);
+        chemicalUsageMultiplier = Math.max(chemicalUsage.getAsInt(), 0);
     }
 
     @Override
@@ -52,21 +50,21 @@ public class RadiationIrradiatingCachedRecipe extends CachedRecipe<RadiationIrra
         super.calculateOperationsThisTick(tracker);
         if (tracker.shouldContinueChecking()) {
             recipeItem = itemInputHandler.getRecipeInput(recipe.getItemInput());
-            if (recipeItem.isEmpty()) {
+            if (itemInputHandler.isEmpty(recipeItem)) {
                 tracker.mismatchedRecipe();
             } else {
-                recipeGas = gasInputHandler.getRecipeInput(recipe.getGasInput());
-                if (recipeGas.isEmpty()) {
+                recipeChemical = chemicalInputHandler.getRecipeInput(recipe.getChemicalInput());
+                if (chemicalInputHandler.isEmpty(recipeChemical)) {
                     tracker.updateOperations(0);
                     if (!tracker.shouldContinueChecking()) {
                         return;
                     }
                 }
                 itemInputHandler.calculateOperationsCanSupport(tracker, recipeItem);
-                if (!recipeGas.isEmpty() && tracker.shouldContinueChecking()) {
-                    gasInputHandler.calculateOperationsCanSupport(tracker, recipeGas, gasUsageMultiplier);
+                if (!chemicalInputHandler.isEmpty(recipeChemical) && tracker.shouldContinueChecking()) {
+                    chemicalInputHandler.calculateOperationsCanSupport(tracker, recipeChemical, false, chemicalUsageMultiplier);
                     if (tracker.shouldContinueChecking()) {
-                        output = recipe.getOutput(recipeItem, recipeGas);
+                        output = recipe.getOutput(recipeItem, recipeChemical);
                         outputHandler.calculateOperationsCanSupport(tracker, output);
                     }
                 }
@@ -78,33 +76,27 @@ public class RadiationIrradiatingCachedRecipe extends CachedRecipe<RadiationIrra
     public boolean isInputValid() {
         ItemStack itemInput = itemInputHandler.getInput();
         if (!itemInput.isEmpty()) {
-            ChemicalStack gasStack = gasInputHandler.getInput();
+            ChemicalStack stored = chemicalInputHandler.getInput();
             //Ensure that we check that we have enough for that the recipe matches *and* also that we have enough for how much we need to use
-            if (!gasStack.isEmpty() && recipe.test(itemInput, gasStack)) {
-                ChemicalStack recipeGas = gasInputHandler.getRecipeInput(recipe.getGasInput());
-                return !recipeGas.isEmpty() && gasStack.getAmount() >= recipeGas.getAmount();
+            if (!stored.isEmpty() && recipe.test(itemInput, stored)) {
+                ChemicalStack needed = chemicalInputHandler.getRecipeInput(recipe.getChemicalInput());
+                return !needed.isEmpty() && stored.amount() >= needed.amount();
             }
         }
         return false;
     }
 
     @Override
-    protected void useResources(int operations) {
-        super.useResources(operations);
-        if (gasUsageMultiplier <= 0) {
-            return;
-        } else if (recipeGas.isEmpty()) {
-            return;
+    protected boolean useResources(int operations, TransactionContext transaction) {
+        if (chemicalUsageMultiplier <= 0 || recipeChemical.isEmpty()) {
+            return true;
         }
-        gasInputHandler.use(recipeGas, operations * gasUsageMultiplier);
+        return chemicalInputHandler.use(recipeChemical, operations * chemicalUsageMultiplier, transaction);
     }
 
     @Override
-    protected void finishProcessing(int operations) {
-        //Validate something didn't go horribly wrong
-        if (!output.isEmpty()) {
-            itemInputHandler.use(recipeItem, operations);
-            outputHandler.handleOutput(output, operations);
-        }
+    protected boolean finishProcessing(int operations, TransactionContext transaction) {
+        return output != null && itemInputHandler.use(recipeItem, operations, transaction)
+               && outputHandler.handleOutput(output, operations, transaction);
     }
 }

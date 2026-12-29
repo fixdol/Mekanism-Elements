@@ -5,7 +5,7 @@ import fixdol.mekanismelements.common.config.MSConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
@@ -26,7 +26,7 @@ public final class SeawaterPumpLocations {
 
     public static boolean canPump(Level level, BlockPos pos) {
         Holder<Biome> biome = level.getBiome(pos);
-        String dimension = level.dimension().location().toString();
+        String dimension = level.dimension().identifier().toString();
         Holder<DimensionType> dimensionType = level.dimensionTypeRegistration();
 
         if (dimensionType.is(DIMENSION_BLACKLIST) || MSConfig.generalConfig.seawaterPumpDimensionBlacklist.get().contains(dimension)
@@ -41,7 +41,7 @@ public final class SeawaterPumpLocations {
     private static boolean matches(Holder<Biome> biome, List<? extends String> entries) {
         for (String entry : entries) {
             boolean tag = entry.startsWith("#");
-            ResourceLocation id = ResourceLocation.tryParse(tag ? entry.substring(1) : entry);
+            Identifier id = Identifier.tryParse(tag ? entry.substring(1) : entry);
             if (id != null && (tag ? biome.is(TagKey.create(Registries.BIOME, id)) : biome.is(id))) {
                 return true;
             }

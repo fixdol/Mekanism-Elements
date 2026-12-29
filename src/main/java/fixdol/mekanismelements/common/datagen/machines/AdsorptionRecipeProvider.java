@@ -1,179 +1,139 @@
 package fixdol.mekanismelements.datagen.machines;
 
+import fixdol.mekanismelements.api.recipes.MSBookCategory.MSBookInfo;
+
+import fixdol.mekanismelements.common.datagen.providers.DataGenIngredients;
+import mekanism.api.MekanismRegistries;
+import mekanism.api.chemical.ChemicalIds;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
+import net.minecraft.resources.ResourceKey;
+
 import fixdol.mekanismelements.api.recipes.AdsorptionRecipe;
+import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.recipe.impl.AdsorptionIRecipe;
 import mekanism.api.MekanismAPI;
-import mekanism.api.chemical.ChemicalStack;
+import mekanism.api.chemical.Chemical;
+import mekanism.api.chemical.ChemicalStackTemplate;
 import mekanism.api.recipes.ingredients.FluidStackIngredient;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.AdvancementRequirements;
-import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.common.crafting.SizedIngredient;
-import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.item.crafting.Recipe;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 import static fixdol.mekanismelements.common.registries.MSFluids.*;
 import static fixdol.mekanismelements.common.registries.MSItems.*;
 
 public class AdsorptionRecipeProvider {
 
-    private static ChemicalStack chemical(String namespace, String path, long amount) {
-        return new ChemicalStack(MekanismAPI.CHEMICAL_REGISTRY.get(ResourceLocation.fromNamespaceAndPath(namespace, path)), amount);
+    private static final ResourceKey<Recipe<?>> NO_DEFAULT_ID = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath("if_you_see_this", "you_forgot_an_id"));
+
+    private static ChemicalStackTemplate chemical(HolderGetter<Chemical> chemicals, String namespace, String path, int amount) {
+        return new ChemicalStackTemplate(chemicals.getOrThrow(ResourceKey.create(MekanismRegistries.Keys.CHEMICAL, Identifier.fromNamespaceAndPath(namespace, path))), amount);
     }
 
     private static Criterion<?> hasItem(Item item) {
         return InventoryChangeTrigger.TriggerInstance.hasItems(item);
     }
 
-    private static Criterion<?> hasTag(String namespace, String path) {
-        TagKey<Item> tag = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(namespace, path));
+    private static Criterion<?> hasTag(HolderGetter<Item> items, String namespace, String path) {
+        TagKey<Item> tag = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(namespace, path));
         return InventoryChangeTrigger.TriggerInstance.hasItems(
-                ItemPredicate.Builder.item().of(tag).build()
+                ItemPredicate.Builder.item().of(items, tag).build()
         );
     }
 
     public static void buildRecipes(RecipeOutput recipeOutput) {
+        HolderGetter<Item> items = recipeOutput.lookup(Registries.ITEM);
+        HolderGetter<Chemical> chemicals = recipeOutput.lookup(MekanismRegistries.Keys.CHEMICAL);
 
         new Builder(
-                ItemStackIngredient.of(SizedIngredient.of(HIGH_PERFORMANCE_ADSORBENT_LEAD.get(), 1)),
-                FluidStackIngredient.of(SizedFluidIngredient.of(SEAWATER.get(), 50)),
-                chemical("mekanism", "dirty_lead", 400)
+                IngredientCreatorAccess.item().from(HIGH_PERFORMANCE_ADSORBENT_LEAD, 1),
+                IngredientCreatorAccess.fluid().fromHolder(SEAWATER, 50),
+                chemical(chemicals, "mekanism", "dirty_lead", 400)
         )
-        .unlockedBy("has_adsorbent_lead", hasItem(HIGH_PERFORMANCE_ADSORBENT_LEAD.get()))
-        .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("mekanismelements", "adsorption/dirty_lead"));
+        .save(recipeOutput, MekanismElements.rl("adsorption/dirty_lead"));
 
         new Builder(
-                ItemStackIngredient.of(SizedIngredient.of(HIGH_PERFORMANCE_ADSORBENT_OSMIUM.get(), 1)),
-                FluidStackIngredient.of(SizedFluidIngredient.of(SEAWATER.get(), 50)),
-                chemical("mekanism", "dirty_osmium", 400)
+                IngredientCreatorAccess.item().from(HIGH_PERFORMANCE_ADSORBENT_OSMIUM, 1),
+                IngredientCreatorAccess.fluid().fromHolder(SEAWATER, 50),
+                chemical(chemicals, "mekanism", "dirty_osmium", 400)
         )
-        .unlockedBy("has_adsorbent_osmium", hasItem(HIGH_PERFORMANCE_ADSORBENT_OSMIUM.get()))
-        .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("mekanismelements", "adsorption/dirty_osmium"));
+        .save(recipeOutput, MekanismElements.rl("adsorption/dirty_osmium"));
 
         new Builder(
-                ItemStackIngredient.of(SizedIngredient.of(HIGH_PERFORMANCE_ADSORBENT_TIN.get(), 1)),
-                FluidStackIngredient.of(SizedFluidIngredient.of(SEAWATER.get(), 50)),
-                chemical("mekanism", "dirty_tin", 400)
+                IngredientCreatorAccess.item().from(HIGH_PERFORMANCE_ADSORBENT_TIN, 1),
+                IngredientCreatorAccess.fluid().fromHolder(SEAWATER, 50),
+                chemical(chemicals, "mekanism", "dirty_tin", 400)
         )
-        .unlockedBy("has_adsorbent_tin", hasItem(HIGH_PERFORMANCE_ADSORBENT_TIN.get()))
-        .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("mekanismelements", "adsorption/dirty_tin"));
+        .save(recipeOutput, MekanismElements.rl("adsorption/dirty_tin"));
 
         new Builder(
-                ItemStackIngredient.of(SizedIngredient.of(HIGH_PERFORMANCE_ADSORBENT_URANIUM.get(), 1)),
-                FluidStackIngredient.of(SizedFluidIngredient.of(SEAWATER.get(), 50)),
-                chemical("mekanism", "dirty_uranium", 400)
+                IngredientCreatorAccess.item().from(HIGH_PERFORMANCE_ADSORBENT_URANIUM, 1),
+                IngredientCreatorAccess.fluid().fromHolder(SEAWATER, 50),
+                chemical(chemicals, "mekanism", "dirty_uranium", 400)
         )
-        .unlockedBy("has_adsorbent_uranium", hasItem(HIGH_PERFORMANCE_ADSORBENT_URANIUM.get()))
-        .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("mekanismelements", "adsorption/dirty_uranium"));
+        .save(recipeOutput, MekanismElements.rl("adsorption/dirty_uranium"));
 
         new Builder(
-                ItemStackIngredient.of(SizedIngredient.of(HIGH_PERFORMANCE_ADSORBENT_COPPER.get(), 1)),
-                FluidStackIngredient.of(SizedFluidIngredient.of(SEAWATER.get(), 50)),
-                chemical("mekanism", "dirty_copper", 400)
+                IngredientCreatorAccess.item().from(HIGH_PERFORMANCE_ADSORBENT_COPPER, 1),
+                IngredientCreatorAccess.fluid().fromHolder(SEAWATER, 50),
+                chemical(chemicals, "mekanism", "dirty_copper", 400)
         )
-        .unlockedBy("has_adsorbent_copper", hasItem(HIGH_PERFORMANCE_ADSORBENT_COPPER.get()))
-        .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("mekanismelements", "adsorption/dirty_copper"));
+        .save(recipeOutput, MekanismElements.rl("adsorption/dirty_copper"));
 
         new Builder(
-                ItemStackIngredient.of(SizedIngredient.of(HIGH_PERFORMANCE_ADSORBENT_GOLD.get(), 1)),
-                FluidStackIngredient.of(SizedFluidIngredient.of(SEAWATER.get(), 50)),
-                chemical("mekanism", "dirty_gold", 400)
+                IngredientCreatorAccess.item().from(HIGH_PERFORMANCE_ADSORBENT_GOLD, 1),
+                IngredientCreatorAccess.fluid().fromHolder(SEAWATER, 50),
+                chemical(chemicals, "mekanism", "dirty_gold", 400)
         )
-        .unlockedBy("has_adsorbent_gold", hasItem(HIGH_PERFORMANCE_ADSORBENT_GOLD.get()))
-        .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("mekanismelements", "adsorption/dirty_gold"));
+        .save(recipeOutput, MekanismElements.rl("adsorption/dirty_gold"));
 
         new Builder(
-                ItemStackIngredient.of(SizedIngredient.of(HIGH_PERFORMANCE_ADSORBENT_IRON.get(), 1)),
-                FluidStackIngredient.of(SizedFluidIngredient.of(SEAWATER.get(), 50)),
-                chemical("mekanism", "dirty_iron", 400)
+                IngredientCreatorAccess.item().from(HIGH_PERFORMANCE_ADSORBENT_IRON, 1),
+                IngredientCreatorAccess.fluid().fromHolder(SEAWATER, 50),
+                chemical(chemicals, "mekanism", "dirty_iron", 400)
         )
-        .unlockedBy("has_adsorbent_iron", hasItem(HIGH_PERFORMANCE_ADSORBENT_IRON.get()))
-        .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("mekanismelements", "adsorption/dirty_iron"));
+        .save(recipeOutput, MekanismElements.rl("adsorption/dirty_iron"));
 
         new Builder(
-                ItemStackIngredient.of(SizedIngredient.of(HIGH_PERFORMANCE_ADSORBENT_BERYLLIUM.get(), 1)),
-                FluidStackIngredient.of(SizedFluidIngredient.of(SEAWATER.get(), 50)),
-                chemical("mekanismelements", "beryllium", 400)
+                IngredientCreatorAccess.item().from(HIGH_PERFORMANCE_ADSORBENT_BERYLLIUM, 1),
+                IngredientCreatorAccess.fluid().fromHolder(SEAWATER, 50),
+                chemical(chemicals, "mekanismelements", "beryllium", 400)
         )
-        .unlockedBy("has_adsorbent_beryllium", hasItem(HIGH_PERFORMANCE_ADSORBENT_BERYLLIUM.get()))
-        .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("mekanismelements", "adsorption/beryllium"));
+        .save(recipeOutput, MekanismElements.rl("adsorption/beryllium"));
 
         new Builder(
-                ItemStackIngredient.of(SizedIngredient.of(Items.KELP, 1)),
-                FluidStackIngredient.of(SizedFluidIngredient.of(SEAWATER.get(), 50)),
-                chemical("mekanismelements", "iodine", 300)
+                IngredientCreatorAccess.item().from(Items.KELP, 1),
+                IngredientCreatorAccess.fluid().fromHolder(SEAWATER, 50),
+                chemical(chemicals, "mekanismelements", "iodine", 300)
         )
-        .unlockedBy("has_kelp", hasItem(Items.KELP))
-        .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("mekanismelements", "adsorption/iodine"));
+        .save(recipeOutput, MekanismElements.rl("adsorption/iodine"));
 
         new Builder(
-                ItemStackIngredient.of(SizedIngredient.of(net.minecraft.tags.ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "dusts/charcoal")), 1)),
-                FluidStackIngredient.of(SizedFluidIngredient.of(COMPRESSED_AIR.get(), 50)),
-                chemical("mekanismelements", "nitrogen", 800)
+                DataGenIngredients.item(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "dusts/charcoal")), 1),
+                IngredientCreatorAccess.fluid().fromHolder(COMPRESSED_AIR, 50),
+                chemical(chemicals, "mekanismelements", "nitrogen", 800)
         )
-        .unlockedBy("has_charcoal_dust", hasTag("c", "dusts/charcoal"))
-        .save(recipeOutput, ResourceLocation.fromNamespaceAndPath("mekanismelements", "adsorption/nitrogen"));
+        .save(recipeOutput, MekanismElements.rl("adsorption/nitrogen"));
     }
 
-    private static class Builder implements RecipeBuilder {
+    private record Builder(ItemStackIngredient itemInput, FluidStackIngredient fluidInput, ChemicalStackTemplate chemOutput) {
 
-        private final ItemStackIngredient itemInput;
-        private final FluidStackIngredient fluidInput;
-        private final ChemicalStack chemOutput;
-        private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
-        @Nullable
-        private String group;
-
-        private Builder(ItemStackIngredient itemInput, FluidStackIngredient fluidInput, ChemicalStack chemOutput) {
-            this.itemInput = itemInput;
-            this.fluidInput = fluidInput;
-            this.chemOutput = chemOutput;
-        }
-
-        @Override
-        public Builder unlockedBy(String name, Criterion<?> criterion) {
-            this.criteria.put(name, criterion);
-            return this;
-        }
-
-        @Override
-        public Builder group(@Nullable String group) {
-            this.group = group;
-            return this;
-        }
-
-        @Override
-        public Item getResult() {
-            return Items.AIR;
-        }
-
-        @Override
-        public void save(RecipeOutput output, ResourceLocation id) {
-            Advancement.Builder advancement = output.advancement()
-                    .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
-                    .rewards(AdvancementRewards.Builder.recipe(id))
-                    .requirements(AdvancementRequirements.Strategy.OR);
-            this.criteria.forEach(advancement::addCriterion);
-
-            AdsorptionRecipe recipe = new AdsorptionIRecipe(itemInput, fluidInput, chemOutput);
-
-            output.accept(id, recipe, advancement.build(id.withPrefix("recipes/")));
+        void save(RecipeOutput recipeOutput, Identifier id) {
+            recipeOutput.accept(ResourceKey.create(Registries.RECIPE, id), new AdsorptionIRecipe(new Recipe.CommonInfo(true), MSBookInfo.DEFAULT, itemInput, fluidInput, 0, chemOutput), null);
         }
     }
 }

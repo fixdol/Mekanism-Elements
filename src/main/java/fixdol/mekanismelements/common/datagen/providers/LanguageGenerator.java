@@ -8,7 +8,7 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 public class LanguageGenerator extends LanguageProvider {
 
     public LanguageGenerator(PackOutput packOutput) {
-        super(packOutput, MekanismElements.MODID, "en_us");
+        super(packOutput, "en_us");
     }
 
     @Override
@@ -288,11 +288,11 @@ public class LanguageGenerator extends LanguageProvider {
 
     public static class ESES extends LanguageProvider {
         public ESES(PackOutput packOutput) {
-            super(packOutput, MekanismElements.MODID, "es_es");
+            super(packOutput, "es_es");
         }
 
         public ESES(PackOutput packOutput, String locale) {
-            super(packOutput, MekanismElements.MODID, locale);
+            super(packOutput, locale);
         }
 
         @Override
@@ -573,7 +573,7 @@ public class LanguageGenerator extends LanguageProvider {
 
     public static class JAJP extends LanguageProvider {
         public JAJP(PackOutput packOutput) {
-            super(packOutput, MekanismElements.MODID, "ja_jp");
+            super(packOutput, "ja_jp");
         }
 
         @Override
@@ -848,7 +848,7 @@ public class LanguageGenerator extends LanguageProvider {
 
      public static class ZHCN extends LanguageProvider {
         public ZHCN(PackOutput packOutput) {
-            super(packOutput, MekanismElements.MODID, "zh_cn");
+            super(packOutput, "zh_cn");
         }
 
         @Override
@@ -1129,7 +1129,7 @@ add("book.mekanismelements.entry.infinity_ore_reprocessing", "矿石再处理机
 
     public static class RURU extends LanguageProvider {
         public RURU(PackOutput packOutput) {
-            super(packOutput, MekanismElements.MODID, "ru_ru");
+            super(packOutput, "ru_ru");
         }
 
         @Override
@@ -1410,7 +1410,7 @@ add("book.mekanismelements.entry.infinity_ore_reprocessing", "矿石再处理机
 
     public static class RPR extends LanguageProvider {
         public RPR(PackOutput packOutput) {
-            super(packOutput, MekanismElements.MODID, "rpr");
+            super(packOutput, "rpr");
         }
 
         @Override

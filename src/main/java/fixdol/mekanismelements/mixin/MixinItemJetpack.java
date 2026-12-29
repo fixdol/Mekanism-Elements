@@ -1,59 +1,42 @@
 package fixdol.mekanismelements.mixin;
 
-import mekanism.common.item.gear.ItemJetpack;
-import mekanism.common.registries.MekanismChemicals;
+import fixdol.mekanismelements.common.registries.MSGases;
+import mekanism.api.chemical.ChemicalResource;
 import mekanism.common.capabilities.Capabilities;
-import mekanism.api.chemical.IChemicalHandler;
-import mekanism.api.chemical.ChemicalStack;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.entity.Entity;
+import mekanism.common.item.gear.ItemJetpack;
+import mekanism.common.util.ChemicalUtils;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.TypedInstance;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import fixdol.mekanismelements.common.registries.MSGases;
-import mekanism.common.item.interfaces.IJetpackItem.JetpackMode;
 
 @Mixin(value = ItemJetpack.class, remap = false)
 public abstract class MixinItemJetpack {
 
     @Inject(method = "canUseJetpack", at = @At("HEAD"), cancellable = true)
-    private void canUseJetpackWithAmmonia(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        IChemicalHandler chemicalHandler = Capabilities.CHEMICAL.getCapability(stack);
-        if (chemicalHandler != null) {
-            for (int tank = 0, tanks = chemicalHandler.getChemicalTanks(); tank < tanks; tank++) {
-                ChemicalStack stored = chemicalHandler.getChemicalInTank(tank);
-                if (!stored.isEmpty() && (stored.is(MekanismChemicals.HYDROGEN) || stored.is(MSGases.AMMONIA))) {
-                    cir.setReturnValue(true);
-                    return;
-                }
-            }
-        }
-    }
-    
-    @Inject(method = "getJetpackThrust", at = @At("HEAD"), cancellable = true)
-    private void getJetpackThrustAmmonia(ItemStack stack, CallbackInfoReturnable<Double> cir) {
-        IChemicalHandler chemicalHandler = Capabilities.CHEMICAL.getCapability(stack);
-        if (chemicalHandler != null && chemicalHandler.getChemicalTanks() > 0) {
-            ChemicalStack stored = chemicalHandler.getChemicalInTank(0);
-            if (stored.is(MSGases.AMMONIA)) {
-                cir.setReturnValue(0.15 * 1.5);
-            }
+    private void mekanismelements$canUseAmmonia(ItemAccess itemAccess, CallbackInfoReturnable<Boolean> cir) {
+        if (ChemicalUtils.hasChemicalOfType(itemAccess, MSGases.AMMONIA)) {
+            cir.setReturnValue(true);
         }
     }
 
+    // Ammonia burns with 1.5x the thrust of hydrogen and only uses fuel on 20% of the ticks
     @Inject(method = "useJetpackFuel", at = @At("HEAD"), cancellable = true)
-    private void useJetpackFuelAmmonia(ItemStack stack, CallbackInfo ci) {
-        IChemicalHandler chemicalHandler = Capabilities.CHEMICAL.getCapability(stack);
-        if (chemicalHandler != null && chemicalHandler.getChemicalTanks() > 0) {
-            ChemicalStack stored = chemicalHandler.getChemicalInTank(0);
-            if (stored.is(MSGases.AMMONIA)) {
-                if (Math.random() < 0.2) {
-                    chemicalHandler.extractChemical(MSGases.AMMONIA.asStack(1), mekanism.api.Action.EXECUTE);
-                }
-                ci.cancel();
+    private <ITEM extends TypedInstance<Item> & DataComponentGetter> void mekanismelements$useAmmonia(RegistryAccess registryAccess, ItemAccess itemAccess, ITEM primaryInstance,
+          TransactionContext transaction, CallbackInfoReturnable<Double> cir) {
+        if (ChemicalUtils.hasChemicalOfType(itemAccess, MSGases.AMMONIA)) {
+            ResourceHandler<ChemicalResource> handler = Capabilities.CHEMICAL.getCapability(itemAccess);
+            if (handler != null && Math.random() < 0.2) {
+                handler.extract(ChemicalUtils.getResource(registryAccess, MSGases.AMMONIA), 1, transaction);
             }
+            cir.setReturnValue(0.15 * 1.5);
         }
     }
 }

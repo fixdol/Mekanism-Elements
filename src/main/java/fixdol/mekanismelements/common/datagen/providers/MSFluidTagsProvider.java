@@ -7,17 +7,18 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.FluidTagsProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
+
 
 import java.util.concurrent.CompletableFuture;
 
 public class MSFluidTagsProvider extends FluidTagsProvider {
 
-    public MSFluidTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, ExistingFileHelper existingFileHelper) {
-        super(output, lookupProvider, MekanismElements.MODID, existingFileHelper);
+    public MSFluidTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, lookupProvider);
     }
 
     @Override
@@ -41,33 +42,37 @@ public class MSFluidTagsProvider extends FluidTagsProvider {
         common("yttrium", MSFluids.YTTRIUM);
 
         tag(fluidTag("create", "no_infinite_draining")).add(
-              MSFluids.AMMONIA.get(),
-              MSFluids.AMMONIUM_NITRATE.get(),
-              MSFluids.BROMINE.get(),
-              MSFluids.BERYLLIUM.get(),
-              MSFluids.COMPRESSED_AIR.get(),
-              MSFluids.SEAWATER.get(),
-              MSFluids.IODINE.get(),
-              MSFluids.POTASSIUM_HYDROXIDE.get(),
-              MSFluids.POTASSIUM_IODIDE.get(),
-              MSFluids.POTASSIUM_CHLORIDE.get(),
-              MSFluids.NITROGEN.get(),
-              MSFluids.NITRIC_OXIDE.get(),
-              MSFluids.NITROGEN_DIOXIDE.get(),
-              MSFluids.NITRIC_ACID.get(),
-              MSFluids.XENON.get(),
-              MSFluids.HELIUM.get(),
-              MSFluids.SUPERHEATED_HELIUM.get(),
-              MSFluids.STRONTIUM.get(),
-              MSFluids.YTTRIUM.get()
+              key(MSFluids.AMMONIA.get()),
+              key(MSFluids.AMMONIUM_NITRATE.get()),
+              key(MSFluids.BROMINE.get()),
+              key(MSFluids.BERYLLIUM.get()),
+              key(MSFluids.COMPRESSED_AIR.get()),
+              key(MSFluids.SEAWATER.get()),
+              key(MSFluids.IODINE.get()),
+              key(MSFluids.POTASSIUM_HYDROXIDE.get()),
+              key(MSFluids.POTASSIUM_IODIDE.get()),
+              key(MSFluids.POTASSIUM_CHLORIDE.get()),
+              key(MSFluids.NITROGEN.get()),
+              key(MSFluids.NITRIC_OXIDE.get()),
+              key(MSFluids.NITROGEN_DIOXIDE.get()),
+              key(MSFluids.NITRIC_ACID.get()),
+              key(MSFluids.XENON.get()),
+              key(MSFluids.HELIUM.get()),
+              key(MSFluids.SUPERHEATED_HELIUM.get()),
+              key(MSFluids.STRONTIUM.get()),
+              key(MSFluids.YTTRIUM.get())
         );
     }
 
-    private void common(String path, FluidRegistryObject<?, ?, ?, ?, ?> fluid) {
-        tag(fluidTag("c", path)).add(fluid.get(), fluid.getFlowingFluid().get());
+    private void common(String path, FluidRegistryObject<?, ?, ?> fluid) {
+        tag(fluidTag("c", path)).add(key(fluid.get()));
+    }
+
+    private static ResourceKey<Fluid> key(Fluid fluid) {
+        return fluid.builtInRegistryHolder().key();
     }
 
     private static TagKey<Fluid> fluidTag(String namespace, String path) {
-        return TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath(namespace, path));
+        return TagKey.create(Registries.FLUID, Identifier.fromNamespaceAndPath(namespace, path));
     }
 }

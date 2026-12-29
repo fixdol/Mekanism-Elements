@@ -2,7 +2,7 @@
   "type": "mekanism:rotary",
   "chemical_input": {
     "amount": 1,
-    "chemical": "mekanismelements:potassium_hydroxide"
+    "ingredient": "mekanismelements:potassium_hydroxide"
   },
   "chemical_output": {
     "amount": 1,
@@ -10,7 +10,7 @@
   },
   "fluid_input": {
     "amount": 1,
-    "fluid": "mekanismelements:potassium_hydroxide"
+    "ingredient": "mekanismelements:potassium_hydroxide"
   },
   "fluid_output": {
     "amount": 1,

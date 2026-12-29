@@ -1,6 +1,6 @@
 package fixdol.mekanismelements.client.rei;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import fixdol.mekanismelements.client.MSRecipeViewerText;
 import me.shedaniel.math.Point;
 import me.shedaniel.math.Rectangle;
 import me.shedaniel.rei.api.client.gui.widgets.Tooltip;
@@ -10,7 +10,7 @@ import me.shedaniel.rei.api.common.entry.EntryIngredient;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
-import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.element.MekanismWidget;
 import mekanism.client.gui.element.GuiInnerScreen;
 import mekanism.client.gui.element.bar.GuiHorizontalPowerBar;
 import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
@@ -25,8 +25,11 @@ import mekanism.client.gui.element.slot.SlotType;
 import mekanism.client.recipe_viewer.RecipeViewerUtils;
 import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
 import mekanism.client.render.MekanismRenderer;
+import mekanism.common.MekanismLang;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import mekanism.common.tile.component.config.DataType;
-import net.minecraft.client.gui.GuiGraphics;
+import mekanism.common.util.text.TextUtils;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -34,7 +37,6 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -59,23 +61,8 @@ public class MSReiBuilder extends AbstractContainerEventHandler implements IGuiW
         this.ySize = type.height();
     }
 
-    public <ELEMENT extends GuiElement> ELEMENT addElement(ELEMENT element) {
-        widgets.add(Widgets.createDrawableWidget((graphics, mouseX, mouseY, delta) -> {
-            // Same sequence Mekanism's own EMI widget uses to draw a GUI element
-            PoseStack pose = graphics.pose();
-            pose.pushPose();
-            pose.translate((float) element.getGuiLeft(), (float) element.getGuiTop(), 0);
-            element.renderShifted(graphics, mouseX, mouseY, 0);
-            element.onDrawBackground(graphics, mouseX, mouseY, 0);
-            pose.pushPose();
-            element.onRenderForeground(graphics, mouseX, mouseY, 200, 200);
-            pose.popPose();
-            pose.popPose();
-        }));
-        if (element instanceof GuiGauge<?> gauge) {
-            Rectangle area = new Rectangle(element.getX(), element.getY(), element.getWidth(), element.getHeight());
-            widgets.add(Widgets.createTooltip(point -> area.contains(point) ? Tooltip.create(point, gauge.getTooltipText()) : null));
-        }
+    private <ELEMENT extends MekanismWidget> ELEMENT addElement(ELEMENT element) {
+        widgets.add(Widgets.createDrawableWidget((graphics, mouseX, mouseY, delta) -> element.extractRenderState(graphics)));
         return element;
     }
 
@@ -100,56 +87,54 @@ public class MSReiBuilder extends AbstractContainerEventHandler implements IGuiW
     }
 
     public void infoScreen(int x, int y, int width, int height, Component text) {
-        addElement(new GuiInnerScreen(this, x, y, width, height, () -> fixdol.mekanismelements.client.MSRecipeViewerText.wrapForInnerScreen(text)).clearFormat());
+        addElement(new GuiInnerScreen(this, x, y, width, height, () -> MSRecipeViewerText.wrapForInnerScreen(text)).clearFormat());
     }
 
     public void chemicalGauge(GaugeType type, DataType data, int x, int y, ChemicalStack stack) {
         GuiChemicalGauge gauge = GuiChemicalGauge.getDummy(type.with(data), this, x, y);
-        gauge.setDummyType(stack);
         addElement(gauge);
         if (!stack.isEmpty()) {
-            fill(gauge, graphics -> MekanismRenderer.color(graphics, stack), () -> MekanismRenderer.getChemicalTexture(stack));
+            fill(gauge, MekanismRenderer.color(stack), () -> MekanismRenderer.getChemicalTexture(stack));
         }
+        tooltip(gauge, stack, stack.isEmpty() ? 0 : stack.amount());
     }
 
     public void fluidGauge(GaugeType type, DataType data, int x, int y, FluidStack stack) {
         GuiFluidGauge gauge = GuiFluidGauge.getDummy(type.with(data), this, x, y);
-        gauge.setDummyType(stack);
         addElement(gauge);
         if (!stack.isEmpty()) {
-            fill(gauge, graphics -> MekanismRenderer.color(graphics, stack),
+            fill(gauge, MekanismRenderer.color(FluidResource.of(stack)),
                     () -> MekanismRenderer.getFluidTexture(stack, MekanismRenderer.FluidTextureType.STILL));
         }
+        tooltip(gauge, stack, stack.isEmpty() ? 0 : stack.amount());
     }
 
     /**
-     * A dummy gauge only draws its frame. JEI and EMI fill it with the ingredient, so do the same here: the sprite of
-     * the chemical or fluid at full level, then the scale marks on top (what Mekanism's EMI tank widget does).
+     * A dummy gauge has no way to hold a chemical or fluid, so it only draws its frame. JEI and EMI fill it with the
+     * ingredient, so do the same here: the sprite of the chemical or fluid at full level, then the scale marks on top
+     * (what Mekanism's EMI tank widget does).
      */
-    private void fill(GuiGauge<?> gauge, Consumer<GuiGraphics> color, Supplier<TextureAtlasSprite> sprite) {
+    private void fill(GuiGauge<?> gauge, int color, Supplier<TextureAtlasSprite> sprite) {
         widgets.add(Widgets.createDrawableWidget((graphics, mouseX, mouseY, delta) -> {
             int width = gauge.getWidth() - 2;
             int height = gauge.getHeight() - 2;
-            color.accept(graphics);
-            GuiUtils.drawTiledSprite(graphics, gauge.getX() + 1, gauge.getY() + 1, height, width, height, sprite.get(), 16, 16, 0,
-                    GuiUtils.TilingDirection.UP_RIGHT);
-            MekanismRenderer.resetColor(graphics);
-            PoseStack pose = graphics.pose();
-            pose.pushPose();
-            pose.translate((float) gauge.getGuiLeft(), (float) gauge.getGuiTop(), 0);
+            GuiUtils.drawTiledSprite(graphics, gauge.getX() + 1, gauge.getY() + 1, width, height, sprite.get(), GuiUtils.TilingDirection.UP_RIGHT, color);
             gauge.drawBarOverlay(graphics);
-            pose.popPose();
         }));
+    }
+
+    /** What the gauge would show if it held the stack: a dummy gauge always reports itself as empty. */
+    private void tooltip(GuiGauge<?> gauge, Object stack, long amount) {
+        Rectangle area = new Rectangle(gauge.getX(), gauge.getY(), gauge.getWidth(), gauge.getHeight());
+        if (amount > 0) {
+            List<Component> text = List.of(MekanismLang.GENERIC_STORED_MB.translate(stack, TextUtils.format(amount)));
+            widgets.add(Widgets.createTooltip(point -> area.contains(point) ? Tooltip.create(point, text) : null));
+        }
     }
 
     /** An REI slot over the frame of a Mekanism slot, so its item or fluid can be looked up from REI. */
     public void entries(GuiSlot frame, EntryIngredient ingredient, boolean output) {
         entriesAt(frame.getX(), frame.getY(), ingredient, output);
-    }
-
-    /** An REI slot whose item sits at the given layout position (the 16x16 item, not the 18x18 slot). */
-    public void entriesAtItem(int x, int y, EntryIngredient ingredient, boolean output) {
-        entriesAt(guiLeft + x - 1, guiTop + y - 1, ingredient, output);
     }
 
     private void entriesAt(int screenX, int screenY, EntryIngredient ingredient, boolean output) {
@@ -158,22 +143,22 @@ public class MSReiBuilder extends AbstractContainerEventHandler implements IGuiW
     }
 
     @Override
-    public int getGuiLeft() {
+    public int getLeftPos() {
         return guiLeft;
     }
 
     @Override
-    public int getGuiTop() {
+    public int getTopPos() {
         return guiTop;
     }
 
     @Override
-    public int getXSize() {
+    public int getImageWidth() {
         return xSize;
     }
 
     @Override
-    public int getYSize() {
+    public int getImageHeight() {
         return ySize;
     }
 

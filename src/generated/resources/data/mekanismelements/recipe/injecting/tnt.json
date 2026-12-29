@@ -2,11 +2,11 @@
   "type": "mekanism:injecting",
   "chemical_input": {
     "amount": 5,
-    "chemical": "mekanismelements:ammonium_nitrate"
+    "ingredient": "mekanismelements:ammonium_nitrate"
   },
   "item_input": {
     "count": 1,
-    "item": "minecraft:tnt"
+    "ingredient": "minecraft:tnt"
   },
   "output": {
     "count": 8,

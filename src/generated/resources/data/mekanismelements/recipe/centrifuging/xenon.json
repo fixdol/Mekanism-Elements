@@ -2,7 +2,7 @@
   "type": "mekanism:centrifuging",
   "input": {
     "amount": 1,
-    "chemical": "mekanismelements:iodine"
+    "ingredient": "mekanismelements:iodine"
   },
   "output": {
     "amount": 1,

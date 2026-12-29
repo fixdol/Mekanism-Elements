@@ -1,13 +1,17 @@
 package fixdol.mekanismelements.datagen.machines;
 
+import fixdol.mekanismelements.common.datagen.providers.DataGenIngredients;
+import mekanism.api.MekanismRegistries;
+import mekanism.api.chemical.ChemicalIds;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
+import net.minecraft.resources.ResourceKey;
+
 import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.registries.MSGases;
-import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.datagen.recipe.builder.ChemicalToChemicalRecipeBuilder;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
-import mekanism.common.registries.MekanismChemicals;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
 
 public class ActivatingRecipeProvider {
 
@@ -16,14 +20,14 @@ public class ActivatingRecipeProvider {
 
         // Plutonium (gas, 2 mB) -> Americium (gas, 1 mB)
         ChemicalToChemicalRecipeBuilder.activating(
-                IngredientCreatorAccess.chemicalStack().from(MekanismChemicals.PLUTONIUM.get(), 2),
-                new ChemicalStack(MSGases.AMERICIUM.get().getAsHolder(), 1)
-        ).build(recipeOutput, ResourceLocation.fromNamespaceAndPath(MekanismElements.MODID, basePath + "americium"));
+                DataGenIngredients.chemical(ChemicalIds.PLUTONIUM, 2),
+                DataGenIngredients.chemicalOutput(MSGases.AMERICIUM, 1)
+        ).ignoreUnlockCriteria().save(recipeOutput, MekanismElements.rl(basePath + "americium"));
 
         // Uranium Hexafluoride (gas, 2 mB) -> Strontium (gas, 1 mB)
         ChemicalToChemicalRecipeBuilder.activating(
-                IngredientCreatorAccess.chemicalStack().from(MekanismChemicals.URANIUM_HEXAFLUORIDE.get(), 2),
-                new ChemicalStack(MSGases.STRONTIUM.get().getAsHolder(), 1)
-        ).build(recipeOutput, ResourceLocation.fromNamespaceAndPath(MekanismElements.MODID, basePath + "strontium"));
+                DataGenIngredients.chemical(ChemicalIds.URANIUM_HEXAFLUORIDE, 2),
+                DataGenIngredients.chemicalOutput(MSGases.STRONTIUM, 1)
+        ).ignoreUnlockCriteria().save(recipeOutput, MekanismElements.rl(basePath + "strontium"));
     }
 }

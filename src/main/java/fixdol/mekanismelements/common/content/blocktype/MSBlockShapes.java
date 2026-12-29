@@ -1,9 +1,11 @@
 package fixdol.mekanismelements.common.content.blocktype;
 
-import mekanism.common.util.EnumUtils;
 import mekanism.common.util.VoxelShapeUtils;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import java.util.Map;
 
 public final class MSBlockShapes {
     private MSBlockShapes() {
@@ -13,10 +15,7 @@ public final class MSBlockShapes {
         return Block.box(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    public static final VoxelShape[] ADSORPTION_SEPARATOR = new VoxelShape[EnumUtils.HORIZONTAL_DIRECTIONS.length];
-
-    static {
-        VoxelShapeUtils.setShape(VoxelShapeUtils.combine(
+    public static final Map<Direction, VoxelShape> ADSORPTION_SEPARATOR = Shapes.rotateHorizontal(VoxelShapeUtils.combine(
                 box(0, 0, 0, 16, 4, 16), // base
                 box(10, 4, 4, 14, 16, 12), // tank1
                 box(2, 4, 4, 6, 16, 12 ), // tank2
@@ -32,7 +31,6 @@ public final class MSBlockShapes {
                 box(0, 4, 4, 1, 12, 12), // port2
                 box(16, 5, 5, 16, 11, 11), // portLED1
                 box(0, 5, 5, 0, 11, 11) // portLED2
-        ), ADSORPTION_SEPARATOR);
-    }
+    ));
 }
 

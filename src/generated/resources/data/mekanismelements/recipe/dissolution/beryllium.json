@@ -2,11 +2,11 @@
   "type": "mekanism:dissolution",
   "chemical_input": {
     "amount": 1,
-    "chemical": "mekanism:sulfuric_acid"
+    "ingredient": "mekanism:sulfuric_acid"
   },
   "item_input": {
     "count": 1,
-    "tag": "c:ores/emerald"
+    "ingredient": "#c:ores/emerald"
   },
   "output": {
     "amount": 1000,

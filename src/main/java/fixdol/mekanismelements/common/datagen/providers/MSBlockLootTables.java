@@ -1,7 +1,7 @@
 package fixdol.mekanismelements.common.datagen.providers;
 
 import fixdol.mekanismelements.common.registries.MSBlocks;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
@@ -11,8 +11,8 @@ import java.util.Set;
 
 public class MSBlockLootTables extends BlockLootSubProvider {
 
-    protected MSBlockLootTables(HolderLookup.Provider provider) {
-        super(Set.of(), FeatureFlags.REGISTRY.allFlags(), provider);
+    public MSBlockLootTables(LootTableSubProvider.Context context) {
+        super(Set.of(), FeatureFlags.REGISTRY.allFlags(), context);
     }
 
     @Override
@@ -22,6 +22,7 @@ public class MSBlockLootTables extends BlockLootSubProvider {
         dropSelf(MSBlocks.RADIATION_IRRADIATOR.get());
         dropSelf(MSBlocks.SEAWATER_PUMP.get());
         dropSelf(MSBlocks.CHEMICAL_DEMOLITION_MACHINE.get());
+        dropSelf(MSBlocks.INFINITY_ORE_REPROCESSING.get());
 
         dropSelf(MSBlocks.HIGH_QUALITY_CONCRETE.get());
         dropSelf(MSBlocks.AQUA_HIGH_QUALITY_CONCRETE.get());
@@ -92,6 +93,7 @@ public class MSBlockLootTables extends BlockLootSubProvider {
                 MSBlocks.RADIATION_IRRADIATOR.get(),
                 MSBlocks.SEAWATER_PUMP.get(),
                 MSBlocks.CHEMICAL_DEMOLITION_MACHINE.get(),
+                MSBlocks.INFINITY_ORE_REPROCESSING.get(),
 
                 MSBlocks.HIGH_QUALITY_CONCRETE.get(),
                 MSBlocks.AQUA_HIGH_QUALITY_CONCRETE.get(),

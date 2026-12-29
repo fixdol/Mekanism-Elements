@@ -1,5 +1,8 @@
 package fixdol.mekanismelements.client.jei.machine;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.MapCodec;
 import fixdol.mekanismelements.client.MSRecipeViewerText;
 import fixdol.mekanismelements.common.registries.MSFluids;
 import mekanism.client.gui.element.GuiInnerScreen;
@@ -16,18 +19,16 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.fluids.FluidStack;
-
+import net.minecraft.resources.Identifier;
+import fixdol.mekanismelements.common.tile.machine.TileEntitySeawaterPump;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
+import net.neoforged.neoforge.fluids.crafting.display.FluidStackSlotDisplay;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collections;
 import java.util.List;
 
 
 public class SeawaterPumpRecipeCategory extends BaseRecipeCategory<SeawaterPumpInfoRecipe> {
-
-    private static final FluidStack OUTPUT_STACK = new FluidStack(MSFluids.SEAWATER.get(), 200);
 
     private static final List<Component> DESCRIPTION = List.of(
             Component.translatable("description.mekanismelements.seawater_pump")
@@ -43,16 +44,21 @@ public class SeawaterPumpRecipeCategory extends BaseRecipeCategory<SeawaterPumpI
 
     @Override
     public void setRecipe(@NotNull IRecipeLayoutBuilder builder, SeawaterPumpInfoRecipe recipe, @NotNull IFocusGroup focusGroup) {
-        initFluid(builder, RecipeIngredientRole.OUTPUT, outputGauge, Collections.singletonList(OUTPUT_STACK));
+        initFluid(builder, RecipeIngredientRole.OUTPUT, outputGauge, new FluidStackSlotDisplay(new FluidStackTemplate(MSFluids.SEAWATER.get(), TileEntitySeawaterPump.SEAWATER_PER_OPERATION)));
     }
 
     @Override
-    public com.mojang.serialization.Codec<SeawaterPumpInfoRecipe> getCodec(ICodecHelper codecHelper, IRecipeManager recipeManager) {
-        return null;
+    public Codec<SeawaterPumpInfoRecipe> getCodec(ICodecHelper codecHelper, IRecipeManager recipeManager) {
+        return MapCodec.unitCodec(SeawaterPumpInfoRecipe.INSTANCE);
     }
 
     @Override
-    public ResourceLocation getRegistryName(SeawaterPumpInfoRecipe recipe) {
-        return null;
+    public Identifier getIdentifier(SeawaterPumpInfoRecipe recipe) {
+        return SeawaterPumpRecipeViewerType.INSTANCE.id();
+    }
+
+    @Override
+    public List<Identifier> getSourceRecipeIds(SeawaterPumpInfoRecipe recipe) {
+        return List.of();
     }
 }

@@ -1,14 +1,23 @@
 package fixdol.mekanismelements.datagen.machines;
 
+import fixdol.mekanismelements.common.datagen.providers.DataGenIngredients;
+import mekanism.api.MekanismRegistries;
+import mekanism.api.chemical.ChemicalIds;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
+import net.minecraft.resources.ResourceKey;
+
 import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.registries.MSGases;
-import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.datagen.recipe.builder.ChemicalDissolutionRecipeBuilder;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
-import mekanism.common.registries.MekanismChemicals;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Item;
 
 public class DissolutionRecipeProvider {
 
@@ -17,20 +26,18 @@ public class DissolutionRecipeProvider {
 
         // Netherite Dust (item) + Aqua Regia (gas, 1 mB) -> Netherite Acid (gas, 100 mB)
         ChemicalDissolutionRecipeBuilder.dissolution(
-                IngredientCreatorAccess.item().from(
-                        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "dusts/netherite")), 1),
-                IngredientCreatorAccess.chemicalStack().from(MSGases.AQUA_REGIA.get(), 1),
-                new ChemicalStack(MSGases.NETHERITE_ACID.get().getAsHolder(), 100),
-                false
-        ).build(recipeOutput, ResourceLocation.fromNamespaceAndPath(MekanismElements.MODID, basePath + "netherite_acid"));
+                DataGenIngredients.item(ItemTags.create(Identifier.fromNamespaceAndPath("c", "dusts/netherite")), 1),
+                DataGenIngredients.chemical(MSGases.AQUA_REGIA, 1),
+                false,
+                DataGenIngredients.chemicalOutput(MSGases.NETHERITE_ACID, 100)
+        ).ignoreUnlockCriteria().save(recipeOutput, MekanismElements.rl(basePath + "netherite_acid"));
 
         // Emerald Ore (item, 1) + Sulfuric Acid (gas, 1 mB) -> Beryllium (gas, 1000 mB) [per_tick_usage = true]
         ChemicalDissolutionRecipeBuilder.dissolution(
-                IngredientCreatorAccess.item().from(
-                        ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "ores/emerald")), 1),
-                IngredientCreatorAccess.chemicalStack().from(MekanismChemicals.SULFURIC_ACID.get(), 1),
-                new ChemicalStack(MSGases.BERYLLIUM.get().getAsHolder(), 1000),
-                true
-        ).build(recipeOutput, ResourceLocation.fromNamespaceAndPath(MekanismElements.MODID, basePath + "beryllium"));
+                DataGenIngredients.item(ItemTags.create(Identifier.fromNamespaceAndPath("c", "ores/emerald")), 1),
+                DataGenIngredients.chemical(ChemicalIds.SULFURIC_ACID, 1),
+                true,
+                DataGenIngredients.chemicalOutput(MSGases.BERYLLIUM, 1000)
+        ).ignoreUnlockCriteria().save(recipeOutput, MekanismElements.rl(basePath + "beryllium"));
     }
 }

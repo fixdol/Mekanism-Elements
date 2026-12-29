@@ -15,7 +15,7 @@ public class SensoryParalysis extends MobEffect {
     // applyEffectTick replaced with tick() in 1.21.1
     public boolean tick(LivingEntity entity, int amplifier) {
         if (!entity.isInvulnerable()) {
-            entity.setInvulnerable(true);
+            entity.setPermanentlyInvulnerable(true);
         }
         return true;
     }

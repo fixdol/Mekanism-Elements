@@ -2,11 +2,11 @@
   "type": "mekanismelements:radiation_irradiating",
   "chemical_input": {
     "amount": 4,
-    "chemical": "mekanism:nuclear_waste"
+    "ingredient": "mekanism:nuclear_waste"
   },
   "item_input": {
     "count": 1,
-    "item": "mekanismelements:pellet_neutron_source"
+    "ingredient": "mekanismelements:pellet_neutron_source"
   },
   "output": {
     "amount": 500,

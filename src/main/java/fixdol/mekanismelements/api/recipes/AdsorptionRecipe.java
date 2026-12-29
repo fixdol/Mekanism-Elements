@@ -1,81 +1,67 @@
 package fixdol.mekanismelements.api.recipes;
 
-import mekanism.api.chemical.ChemicalStack;
-import mekanism.api.recipes.MekanismRecipe;
-import mekanism.api.recipes.vanilla_input.FluidRecipeInput;
-import mekanism.api.recipes.ingredients.FluidStackIngredient;
-import mekanism.api.recipes.ingredients.ItemStackIngredient;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
-import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.NotNull;
-
+import fixdol.mekanismelements.api.recipes.MSBookCategory.MSBookInfo;
+import fixdol.mekanismelements.api.recipes.vanilla_input.SingleItemFluidRecipeInput;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BiPredicate;
+import mekanism.api.chemical.ChemicalStackTemplate;
+import mekanism.api.recipes.MekanismRecipe;
+import mekanism.api.recipes.ingredients.FluidStackIngredient;
+import mekanism.api.recipes.ingredients.ItemStackIngredient;
+import mekanism.api.recipes.ingredients.chemical.display.ChemicalStackSlotDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.fluids.FluidStack;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.Nullable;
 
-public abstract class AdsorptionRecipe extends MekanismRecipe<FluidRecipeInput> implements BiPredicate<@NotNull ItemStack, @NotNull FluidStack> {
+/**
+ * Item + fluid to chemical. The item is not consumed.
+ */
+public abstract class AdsorptionRecipe extends MekanismRecipe<SingleItemFluidRecipeInput, MSBookCategory, MSBookInfo> implements BiPredicate<ItemStack, FluidStack> {
+
     private final ItemStackIngredient itemInput;
     private final FluidStackIngredient fluidInput;
-    private final ChemicalStack output;
+    private final ChemicalStackTemplate output;
+    @Nullable
+    private PlacementInfo placementInfo;
 
-    /**
-     * @param itemInput Item input.
-     * @param fluidInput  Chemical input.
-     * @param output    Output.
-     */
-    public AdsorptionRecipe(ItemStackIngredient itemInput, FluidStackIngredient fluidInput, ChemicalStack output) {
-        super();
+    protected AdsorptionRecipe(CommonInfo commonInfo, MSBookInfo bookInfo, ItemStackIngredient itemInput, FluidStackIngredient fluidInput, float experience,
+          ChemicalStackTemplate output) {
+        super(commonInfo, bookInfo, experience);
         this.itemInput = Objects.requireNonNull(itemInput, "Item input cannot be null.");
         this.fluidInput = Objects.requireNonNull(fluidInput, "Fluid input cannot be null.");
-        Objects.requireNonNull(output, "Output cannot be null.");
-        if (output.isEmpty()) {
-            throw new IllegalArgumentException("Output cannot be empty.");
-        }
-        this.output = output.copy();
+        this.output = Objects.requireNonNull(output, "Output cannot be null.");
     }
 
-    private ResourceLocation id;
-
-    public void setId(ResourceLocation id) {
-        this.id = id;
-    }
-
-    public ResourceLocation getId() {
-        return id;
-    }
-
-    /**
-     * Gets the input item ingredient.
-     */
     public ItemStackIngredient getItemInput() {
         return itemInput;
     }
 
-    /**
-     * Gets the input chemical ingredient.
-     */
     public FluidStackIngredient getFluidInput() {
         return fluidInput;
     }
 
-    /**
-     * Gets a new output based on the given inputs.
-     *
-     * @param inputItem Specific item input.
-     * @param inputGas  Specific chemical input.
-     * @return New output.
-     * @apiNote While Mekanism does not currently make use of the inputs, it is important to support it and pass the proper value in case any addons define input based
-     * outputs where things like NBT may be different.
-     * @implNote The passed in inputs should <strong>NOT</strong> be modified.
-     */
-    @Contract(value = "_, _ -> new", pure = true)
-    public ChemicalStack getOutput(ItemStack inputItem, FluidStack inputGas) {
-        return output.copy();
+    @Contract(pure = true)
+    public ChemicalStackTemplate getOutput(ItemStack inputItem, FluidStack inputFluid) {
+        return output;
+    }
+
+    public ChemicalStackTemplate getOutputRaw() {
+        return output;
+    }
+
+    public List<ChemicalStackTemplate> getOutputDefinition() {
+        return Collections.singletonList(output);
+    }
+
+    public SlotDisplay getOutputDisplay() {
+        return new ChemicalStackSlotDisplay(output);
     }
 
     @Override
@@ -83,24 +69,43 @@ public abstract class AdsorptionRecipe extends MekanismRecipe<FluidRecipeInput> 
         return itemInput.test(itemStack) && fluidInput.test(fluidStack);
     }
 
-    /**
-     * For JEI, gets the output representations to display.
-     *
-     * @return Representation of the output, <strong>MUST NOT</strong> be modified.
-     */
-    public List<ChemicalStack> getOutputDefinition() {
-        return Collections.singletonList(output);
+    @Override
+    public boolean matches(SingleItemFluidRecipeInput input, Level level) {
+        return test(input.item(), input.fluid());
     }
 
     @Override
-    public boolean isIncomplete() {
-        return itemInput.hasNoMatchingInstances() || fluidInput.hasNoMatchingInstances();
+    public PlacementInfo placementInfo() {
+        if (placementInfo == null) {
+            placementInfo = fluidInput.hasNoMatchingInstances() ? PlacementInfo.NOT_PLACEABLE : PlacementInfo.create(itemInput.ingredient().ingredient());
+        }
+        return placementInfo;
     }
 
-    public void write(RegistryFriendlyByteBuf buffer) {
-        ItemStackIngredient.STREAM_CODEC.encode(buffer, itemInput);
-        FluidStackIngredient.STREAM_CODEC.encode(buffer, fluidInput);
-        ChemicalStack.STREAM_CODEC.encode(buffer, output);
+    @Override
+    public void logMissingTags() {
+        itemInput.logMissingTags();
+        fluidInput.logMissingTags();
+    }
+
+    @Override
+    public List<RecipeDisplay> display() {
+        return List.of();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == this) {
+            return true;
+        } else if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        AdsorptionRecipe other = (AdsorptionRecipe) o;
+        return itemInput.equals(other.itemInput) && fluidInput.equals(other.fluidInput) && output.equals(other.output);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(itemInput, fluidInput, output);
     }
 }
-

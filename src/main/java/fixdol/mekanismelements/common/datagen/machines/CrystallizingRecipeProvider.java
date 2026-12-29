@@ -1,13 +1,18 @@
 package fixdol.mekanismelements.datagen.machines;
 
+import fixdol.mekanismelements.common.datagen.providers.DataGenIngredients;
+import mekanism.api.MekanismRegistries;
+import mekanism.api.chemical.ChemicalIds;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
+import net.minecraft.resources.ResourceKey;
+
 import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.registries.MSGases;
 import fixdol.mekanismelements.common.registries.MSItems;
 import mekanism.api.datagen.recipe.builder.ChemicalCrystallizerRecipeBuilder;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 
 public class CrystallizingRecipeProvider {
 
@@ -16,14 +21,14 @@ public class CrystallizingRecipeProvider {
 
         // Beryllium (gas, 1000 mB) -> Dust Beryllium (item)
         ChemicalCrystallizerRecipeBuilder.crystallizing(
-                IngredientCreatorAccess.chemicalStack().from(MSGases.BERYLLIUM.get(), 1000),
-                new ItemStack(MSItems.DUST_BERYLLIUM.get())
-        ).build(recipeOutput, ResourceLocation.fromNamespaceAndPath(MekanismElements.MODID, basePath + "dust_beryllium"));
+                DataGenIngredients.chemical(MSGases.BERYLLIUM, 1000),
+                new ItemStackTemplate(MSItems.DUST_BERYLLIUM.asItem())
+        ).ignoreUnlockCriteria().save(recipeOutput, MekanismElements.rl(basePath + "dust_beryllium"));
 
         // Potassium Iodide (gas, 100 mB) -> Tablet Iodine (item)
         ChemicalCrystallizerRecipeBuilder.crystallizing(
-                IngredientCreatorAccess.chemicalStack().from(MSGases.POTASSIUM_IODIDE.get(), 100),
-                new ItemStack(MSItems.TABLET_IODINE.get())
-        ).build(recipeOutput, ResourceLocation.fromNamespaceAndPath(MekanismElements.MODID, basePath + "tablet_iodine"));
+                DataGenIngredients.chemical(MSGases.POTASSIUM_IODIDE, 100),
+                new ItemStackTemplate(MSItems.TABLET_IODINE.asItem())
+        ).ignoreUnlockCriteria().save(recipeOutput, MekanismElements.rl(basePath + "tablet_iodine"));
     }
 }

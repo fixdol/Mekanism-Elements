@@ -8,12 +8,10 @@ import me.shedaniel.rei.api.client.plugins.REIClientPlugin;
 import me.shedaniel.rei.api.client.registry.category.CategoryRegistry;
 import me.shedaniel.rei.api.client.registry.display.DisplayRegistry;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
-import me.shedaniel.rei.api.common.util.EntryStacks;
+import me.shedaniel.rei.api.common.util.EntryIngredients;
 import me.shedaniel.rei.forge.REIPluginClient;
 import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 
 import java.util.List;
 
@@ -36,21 +34,18 @@ public class MSRei implements REIClientPlugin {
     public void registerCategories(CategoryRegistry registry) {
         for (IRecipeViewerRecipeType<?> type : TYPES) {
             registry.add(new MSReiCategory(type));
-            for (ItemLike workstation : type.workstations()) {
-                registry.addWorkstations(CategoryIdentifier.of(type.id()), EntryStacks.of(workstation));
+            for (SlotDisplay workstation : type.workstations()) {
+                registry.addWorkstations(CategoryIdentifier.of(type.id()), EntryIngredients.ofSlotDisplay(workstation));
             }
         }
     }
 
     @Override
     public void registerDisplays(DisplayRegistry registry) {
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level != null) {
-            MSRecipeType.ADSORPTION.getMSRecipeType().getRecipes(level).forEach(recipe -> registry.add(MSReiLayouts.adsorption(recipe)));
-            MSRecipeType.CHEMICAL_DEMOLITION.getMSRecipeType().getRecipes(level).forEach(recipe -> registry.add(MSReiLayouts.chemicalDemolition(recipe)));
-            MSRecipeType.RADIATION_IRRADIATING.getMSRecipeType().getRecipes(level).forEach(recipe -> registry.add(MSReiLayouts.radiationIrradiating(recipe)));
-            MSRecipeType.INFINITY_ORE_REPROCESSING.getMSRecipeType().getRecipes(level).forEach(recipe -> registry.add(MSReiLayouts.infinityOreReprocessing(recipe)));
-        }
+        MSRecipeType.ADSORPTION.getRecipes().forEach(recipe -> registry.add(MSReiLayouts.adsorption(recipe)));
+        MSRecipeType.CHEMICAL_DEMOLITION.getRecipes().forEach(recipe -> registry.add(MSReiLayouts.chemicalDemolition(recipe)));
+        MSRecipeType.RADIATION_IRRADIATING.getRecipes().forEach(recipe -> registry.add(MSReiLayouts.radiationIrradiating(recipe)));
+        MSRecipeType.INFINITY_ORE_REPROCESSING.getRecipes().forEach(recipe -> registry.add(MSReiLayouts.infinityOreReprocessing(recipe)));
 
         // Machines without a real JSON recipe: a single fixed informational "recipe"
         registry.add(MSReiLayouts.airCompressor());

@@ -1,12 +1,17 @@
 package fixdol.mekanismelements.datagen.machines;
 
+import fixdol.mekanismelements.common.datagen.providers.DataGenIngredients;
+import mekanism.api.MekanismRegistries;
+import mekanism.api.chemical.ChemicalIds;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
+import net.minecraft.resources.ResourceKey;
+
 import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.registries.MSItems;
 import mekanism.api.datagen.recipe.builder.ItemStackToItemStackRecipeBuilder;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 
 public class CrushingRecipeProvider {
 
@@ -15,8 +20,8 @@ public class CrushingRecipeProvider {
 
         // Beryllium Ingot -> Beryllium Dust
         ItemStackToItemStackRecipeBuilder.crushing(
-                IngredientCreatorAccess.item().from(MSItems.INGOT_BERYLLIUM.get()),
-                new ItemStack(MSItems.DUST_BERYLLIUM.get(), 1)
-        ).build(recipeOutput, ResourceLocation.fromNamespaceAndPath(MekanismElements.MODID, basePath + "beryllium_dust"));
+                IngredientCreatorAccess.item().from(MSItems.INGOT_BERYLLIUM),
+                new ItemStackTemplate(MSItems.DUST_BERYLLIUM.asItem())
+        ).ignoreUnlockCriteria().save(recipeOutput, MekanismElements.rl(basePath + "beryllium_dust"));
     }
 }

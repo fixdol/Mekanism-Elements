@@ -60,6 +60,6 @@ public class MSGeneralConfig extends BaseMekanismConfig {
 
     @Override
     public ModConfig.Type getConfigType() {
-        return ModConfig.Type.SERVER;
+        return ModConfig.Type.SYNCED;
     }
 }

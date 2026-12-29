@@ -2,7 +2,7 @@
   "type": "mekanism:rotary",
   "chemical_input": {
     "amount": 1,
-    "chemical": "mekanismelements:nitrogen"
+    "ingredient": "mekanismelements:nitrogen"
   },
   "chemical_output": {
     "amount": 1,
@@ -10,7 +10,7 @@
   },
   "fluid_input": {
     "amount": 1,
-    "fluid": "mekanismelements:nitrogen"
+    "ingredient": "mekanismelements:nitrogen"
   },
   "fluid_output": {
     "amount": 1,

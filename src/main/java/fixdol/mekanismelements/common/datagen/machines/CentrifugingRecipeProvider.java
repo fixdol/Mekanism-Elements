@@ -1,12 +1,17 @@
 package fixdol.mekanismelements.datagen.machines;
 
+import fixdol.mekanismelements.common.datagen.providers.DataGenIngredients;
+import mekanism.api.MekanismRegistries;
+import mekanism.api.chemical.ChemicalIds;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
+import net.minecraft.resources.ResourceKey;
+
 import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.registries.MSGases;
-import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.datagen.recipe.builder.ChemicalToChemicalRecipeBuilder;
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
 
 public class CentrifugingRecipeProvider {
 
@@ -15,20 +20,20 @@ public class CentrifugingRecipeProvider {
 
         // Dissolved Spent Nuclear Waste (100 mB) -> Curium (1 mB)
         ChemicalToChemicalRecipeBuilder.centrifuging(
-                IngredientCreatorAccess.chemicalStack().from(MSGases.DISSOLVED_SPENT_NUCLEAR_WASTE.get(), 100),
-                new ChemicalStack(MSGases.CURIUM.get().getAsHolder(), 1)
-        ).build(recipeOutput, ResourceLocation.fromNamespaceAndPath(MekanismElements.MODID, basePath + "curium"));
+                DataGenIngredients.chemical(MSGases.DISSOLVED_SPENT_NUCLEAR_WASTE, 100),
+                DataGenIngredients.chemicalOutput(MSGases.CURIUM, 1)
+        ).ignoreUnlockCriteria().save(recipeOutput, MekanismElements.rl(basePath + "curium"));
 
         // Yttrium (10 mB) -> Helium (1 mB)
         ChemicalToChemicalRecipeBuilder.centrifuging(
-                IngredientCreatorAccess.chemicalStack().from(MSGases.YTTRIUM.get(), 10),
-                new ChemicalStack(MSGases.HELIUM.get().getAsHolder(), 1)
-        ).build(recipeOutput, ResourceLocation.fromNamespaceAndPath(MekanismElements.MODID, basePath + "helium"));
+                DataGenIngredients.chemical(MSGases.YTTRIUM, 10),
+                DataGenIngredients.chemicalOutput(MSGases.HELIUM, 1)
+        ).ignoreUnlockCriteria().save(recipeOutput, MekanismElements.rl(basePath + "helium"));
 
         // Iodine (1 mB) -> Xenon (1 mB)
         ChemicalToChemicalRecipeBuilder.centrifuging(
-                IngredientCreatorAccess.chemicalStack().from(MSGases.IODINE.get(), 1),
-                new ChemicalStack(MSGases.XENON.get().getAsHolder(), 1)
-        ).build(recipeOutput, ResourceLocation.fromNamespaceAndPath(MekanismElements.MODID, basePath + "xenon"));
+                DataGenIngredients.chemical(MSGases.IODINE, 1),
+                DataGenIngredients.chemicalOutput(MSGases.XENON, 1)
+        ).ignoreUnlockCriteria().save(recipeOutput, MekanismElements.rl(basePath + "xenon"));
     }
 }

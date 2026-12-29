@@ -88,6 +88,11 @@ public enum MSBaseTier implements StringRepresentable, SupportsColorMap {
         return this.textColor;
     }
 
+    @Override
+    public TextColor getTextColor() {
+        return this.textColor;
+    }
+
     @NotNull
     @Override
     public String getSerializedName() {

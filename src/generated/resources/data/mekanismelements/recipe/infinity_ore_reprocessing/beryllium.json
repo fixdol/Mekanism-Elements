@@ -2,11 +2,11 @@
   "type": "mekanismelements:infinity_ore_reprocessing",
   "chemical_input": {
     "amount": 9500,
-    "chemical": "mekanismelements:seawater"
+    "ingredient": "mekanismelements:seawater"
   },
   "item_input": {
     "count": 1,
-    "item": "mekanismelements:ingot_beryllium"
+    "ingredient": "mekanismelements:ingot_beryllium"
   },
   "output": {
     "count": 16,

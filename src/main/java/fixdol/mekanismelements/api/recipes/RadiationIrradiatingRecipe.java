@@ -1,104 +1,89 @@
 package fixdol.mekanismelements.api.recipes;
 
-import mekanism.api.chemical.ChemicalStack;
-import mekanism.api.recipes.MekanismRecipe;
-import mekanism.api.recipes.vanilla_input.ItemChemicalRecipeInput;
-import mekanism.api.recipes.ingredients.ChemicalStackIngredient;
-import mekanism.api.recipes.ingredients.ItemStackIngredient;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.NotNull;
-
+import fixdol.mekanismelements.api.recipes.MSBookCategory.MSBookInfo;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.BiPredicate;
+import mekanism.api.chemical.ChemicalStackTemplate;
+import mekanism.api.recipes.ingredients.chemical.display.ChemicalStackSlotDisplay;
+import mekanism.api.chemical.Chemical;
+import mekanism.api.recipes.ItemStackChemicalToObjectRecipe;
+import mekanism.api.recipes.ingredients.ChemicalStackIngredient;
+import mekanism.api.recipes.ingredients.ItemStackIngredient;
+import net.minecraft.core.TypedInstance;
+import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import org.jetbrains.annotations.Contract;
 
-public abstract class RadiationIrradiatingRecipe extends MekanismRecipe<ItemChemicalRecipeInput> implements BiPredicate<@NotNull ItemStack, @NotNull ChemicalStack> {
+public abstract class RadiationIrradiatingRecipe extends ItemStackChemicalToObjectRecipe<ChemicalStackTemplate, MSBookCategory, MSBookInfo> {
+
     private final ItemStackIngredient itemInput;
-    private final ChemicalStackIngredient gasInput;
-    private final ChemicalStack output;
+    private final ChemicalStackIngredient chemicalInput;
+    private final ChemicalStackTemplate output;
 
-    /**
-     * @param itemInput Item input.
-     * @param gasInput  Chemical input.
-     * @param output    Output.
-     */
-    public RadiationIrradiatingRecipe(ItemStackIngredient itemInput, ChemicalStackIngredient gasInput, ChemicalStack output) {
-        super();
+    protected RadiationIrradiatingRecipe(CommonInfo commonInfo, MSBookInfo bookInfo, ItemStackIngredient itemInput, ChemicalStackIngredient chemicalInput, float experience,
+          ChemicalStackTemplate output) {
+        super(commonInfo, bookInfo, experience);
         this.itemInput = Objects.requireNonNull(itemInput, "Item input cannot be null.");
-        this.gasInput = Objects.requireNonNull(gasInput, "Chemical input cannot be null.");
-        Objects.requireNonNull(output, "Output cannot be null.");
-        if (output.isEmpty()) {
-            throw new IllegalArgumentException("Output cannot be empty.");
-        }
-        this.output = output.copy();
+        this.chemicalInput = Objects.requireNonNull(chemicalInput, "Chemical input cannot be null.");
+        this.output = Objects.requireNonNull(output, "Output cannot be null.");
     }
 
-    private ResourceLocation id;
-
-    public void setId(ResourceLocation id) {
-        this.id = id;
-    }
-
-    public ResourceLocation getId() {
-        return id;
-    }
-
-    /**
-     * Gets the input item ingredient.
-     */
+    @Override
     public ItemStackIngredient getItemInput() {
         return itemInput;
     }
 
-    /**
-     * Gets the input chemical ingredient.
-     */
-    public ChemicalStackIngredient getGasInput() {
-        return gasInput;
-    }
-
-    /**
-     * Gets a new output based on the given inputs.
-     *
-     * @param inputItem Specific item input.
-     * @param inputGas  Specific chemical input.
-     * @return New output.
-     * @apiNote While Mekanism does not currently make use of the inputs, it is important to support it and pass the proper value in case any addons define input based
-     * outputs where things like NBT may be different.
-     * @implNote The passed in inputs should <strong>NOT</strong> be modified.
-     */
-    @Contract(value = "_, _ -> new", pure = true)
-    public ChemicalStack getOutput(ItemStack inputItem, ChemicalStack inputGas) {
-        return output.copy();
+    @Override
+    public ChemicalStackIngredient getChemicalInput() {
+        return chemicalInput;
     }
 
     @Override
-    public boolean test(ItemStack itemStack, ChemicalStack gasStack) {
-        return itemInput.test(itemStack) && gasInput.test(gasStack);
+    public boolean perTickUsage() {
+        return true;
     }
 
-    /**
-     * For JEI, gets the output representations to display.
-     *
-     * @return Representation of the output, <strong>MUST NOT</strong> be modified.
-     */
-    public List<ChemicalStack> getOutputDefinition() {
+    @Override
+    public List<RecipeDisplay> display() {
+        return List.of();
+    }
+
+    @Override
+    @Contract(pure = true)
+    public ChemicalStackTemplate getOutput(TypedInstance<Item> inputItem, TypedInstance<Chemical> inputChemical) {
+        return output;
+    }
+
+    public ChemicalStackTemplate getOutputRaw() {
+        return output;
+    }
+
+    @Override
+    public List<ChemicalStackTemplate> getOutputDefinition(ContextMap contextMap) {
         return Collections.singletonList(output);
     }
 
     @Override
-    public boolean isIncomplete() {
-        return itemInput.hasNoMatchingInstances() || gasInput.hasNoMatchingInstances();
+    public SlotDisplay getOutputDisplay() {
+        return new ChemicalStackSlotDisplay(output);
     }
 
-    public void write(RegistryFriendlyByteBuf buffer) {
-        ItemStackIngredient.STREAM_CODEC.encode(buffer, itemInput);
-        ChemicalStackIngredient.STREAM_CODEC.encode(buffer, gasInput);
-        ChemicalStack.STREAM_CODEC.encode(buffer, output);
+    @Override
+    public boolean equals(Object o) {
+        if (o == this) {
+            return true;
+        } else if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        RadiationIrradiatingRecipe other = (RadiationIrradiatingRecipe) o;
+        return itemInput.equals(other.itemInput) && chemicalInput.equals(other.chemicalInput) && output.equals(other.output);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(itemInput, chemicalInput, output);
     }
 }

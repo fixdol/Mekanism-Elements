@@ -1,6 +1,6 @@
 package fixdol.mekanismelements.client;
 
-import fixdol.mekanismelements.client.jei.MSRecipeRegistryHelper;
+import mekanism.client.recipe_viewer.jei.RecipeRegistryHelper;
 import fixdol.mekanismelements.client.jei.machine.AdsorptionSeparatorRecipeCategory;
 import fixdol.mekanismelements.client.jei.machine.AirCompressorInfoRecipe;
 import fixdol.mekanismelements.client.jei.machine.AirCompressorRecipeCategory;
@@ -15,7 +15,7 @@ import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.recipe.MSRecipeType;
 import fixdol.mekanismelements.common.registries.MSBlocks;
 import mekanism.client.recipe_viewer.jei.CatalystRegistryHelper;
-import mekanism.client.recipe_viewer.jei.MekanismJEI;
+import mekanism.api.IMekanismAccess;
 import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -25,7 +25,7 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.runtime.IIngredientManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.NotNull;
 
@@ -34,13 +34,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static fixdol.mekanismelements.client.MSJEIRecipeType.*;
 
 @JeiPlugin
 public class MSJEI implements IModPlugin {
     @Nonnull
     @Override
-    public ResourceLocation getPluginUid() {
+    public Identifier getPluginUid() {
         return MekanismElements.rl("jei_plugin");
     }
 
@@ -67,7 +66,7 @@ public class MSJEI implements IModPlugin {
      * and rejects every one of those recipes, so ask JEI what it really has instead of guessing the viewer.
      */
     private static boolean chemicalsSupported(IIngredientManager ingredients) {
-        boolean supported = ingredients.getRegisteredIngredientTypes().contains(MekanismJEI.TYPE_CHEMICAL);
+        boolean supported = ingredients.getRegisteredIngredientTypes().contains(IMekanismAccess.INSTANCE.jeiHelper().getChemicalIngredientType());
         if (!supported && !loggedChemicalsUnsupported) {
             loggedChemicalsUnsupported = true;
             MekanismElements.logger.info("JEI has no Mekanism chemical ingredient type (EMI installed?), skipping the chemical recipe categories");
@@ -119,16 +118,16 @@ public class MSJEI implements IModPlugin {
             return;
         }
         if (chemicalsSupported(registry.getIngredientManager())) {
-            MSRecipeRegistryHelper.register(registry, ADSORPTION_SEPARATOR, MSRecipeType.ADSORPTION);
-            MSRecipeRegistryHelper.register(registry, RADIATION_IRRADIATOR, MSRecipeType.RADIATION_IRRADIATING);
-            MSRecipeRegistryHelper.register(registry, CHEMICAL_DEMOLITION_MACHINE, MSRecipeType.CHEMICAL_DEMOLITION);
-            MSRecipeRegistryHelper.register(registry, INFINITY_ORE_REPROCESSING, MSRecipeType.INFINITY_ORE_REPROCESSING);
+            RecipeRegistryHelper.register(registry, MSJEIRecipeType.ADSORPTION_SEPARATOR, MSRecipeType.ADSORPTION);
+            RecipeRegistryHelper.register(registry, MSJEIRecipeType.RADIATION_IRRADIATOR, MSRecipeType.RADIATION_IRRADIATING);
+            RecipeRegistryHelper.register(registry, MSJEIRecipeType.CHEMICAL_DEMOLITION_MACHINE, MSRecipeType.CHEMICAL_DEMOLITION);
+            RecipeRegistryHelper.register(registry, MSJEIRecipeType.INFINITY_ORE_REPROCESSING, MSRecipeType.INFINITY_ORE_REPROCESSING);
 
             // Maquinas sin receta JSON real: se registra una unica "receta" informativa fija
-            MSRecipeRegistryHelper.register(registry, AirCompressorRecipeViewerType.INSTANCE,
+            RecipeRegistryHelper.register(registry, AirCompressorRecipeViewerType.INSTANCE,
                     List.of(AirCompressorInfoRecipe.INSTANCE));
         }
-        MSRecipeRegistryHelper.register(registry, SeawaterPumpRecipeViewerType.INSTANCE,
+        RecipeRegistryHelper.register(registry, SeawaterPumpRecipeViewerType.INSTANCE,
                 List.of(SeawaterPumpInfoRecipe.INSTANCE));
     }
 }

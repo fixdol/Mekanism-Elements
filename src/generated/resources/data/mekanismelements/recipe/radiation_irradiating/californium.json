@@ -2,11 +2,11 @@
   "type": "mekanismelements:radiation_irradiating",
   "chemical_input": {
     "amount": 4,
-    "chemical": "mekanismelements:curium"
+    "ingredient": "mekanismelements:curium"
   },
   "item_input": {
     "count": 5,
-    "item": "mekanismelements:pellet_neutron_source"
+    "ingredient": "mekanismelements:pellet_neutron_source"
   },
   "output": {
     "amount": 50,

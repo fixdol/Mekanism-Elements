@@ -1,0 +1,28 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/world/inventory/RecipeBookType",
+      "name": "MEKANISMELEMENTS_RADIATION_IRRADIATING",
+      "constructor": "()V",
+      "parameters": []
+    },
+    {
+      "enum": "net/minecraft/world/inventory/RecipeBookType",
+      "name": "MEKANISMELEMENTS_ADSORPTION",
+      "constructor": "()V",
+      "parameters": []
+    },
+    {
+      "enum": "net/minecraft/world/inventory/RecipeBookType",
+      "name": "MEKANISMELEMENTS_CHEMICAL_DEMOLITION",
+      "constructor": "()V",
+      "parameters": []
+    },
+    {
+      "enum": "net/minecraft/world/inventory/RecipeBookType",
+      "name": "MEKANISMELEMENTS_INFINITY_ORE_REPROCESSING",
+      "constructor": "()V",
+      "parameters": []
+    }
+  ]
+}

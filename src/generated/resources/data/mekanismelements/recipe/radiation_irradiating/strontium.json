@@ -2,11 +2,11 @@
   "type": "mekanismelements:radiation_irradiating",
   "chemical_input": {
     "amount": 1,
-    "chemical": "mekanism:uranium_hexafluoride"
+    "ingredient": "mekanism:uranium_hexafluoride"
   },
   "item_input": {
     "count": 1,
-    "item": "mekanismelements:pellet_neutron_source"
+    "ingredient": "mekanismelements:pellet_neutron_source"
   },
   "output": {
     "amount": 500,

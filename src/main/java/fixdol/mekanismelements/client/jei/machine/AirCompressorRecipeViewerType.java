@@ -4,9 +4,9 @@ import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.registries.MSBlocks;
 import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -16,13 +16,13 @@ public class AirCompressorRecipeViewerType implements IRecipeViewerRecipeType<Ai
 
     public static final AirCompressorRecipeViewerType INSTANCE = new AirCompressorRecipeViewerType();
 
-    private final List<ItemLike> workstations = List.of(MSBlocks.AIR_COMPRESSOR);
+    private final List<SlotDisplay> workstations = IRecipeViewerRecipeType.asWorkStations(MSBlocks.AIR_COMPRESSOR);
 
     private AirCompressorRecipeViewerType() {
     }
 
     @Override
-    public ResourceLocation id() {
+    public Identifier id() {
         return MekanismElements.rl("air_compressor");
     }
 
@@ -42,18 +42,18 @@ public class AirCompressorRecipeViewerType implements IRecipeViewerRecipeType<Ai
     }
 
     @Override
-    public ResourceLocation icon() {
+    public Identifier icon() {
         return null;
     }
 
     @Override
     public int xOffset() {
-        return 3;
+        return -3;
     }
 
     @Override
     public int yOffset() {
-        return 3;
+        return -3;
     }
 
     @Override
@@ -67,7 +67,7 @@ public class AirCompressorRecipeViewerType implements IRecipeViewerRecipeType<Ai
     }
 
     @Override
-    public List<ItemLike> workstations() {
+    public List<SlotDisplay> workstations() {
         return workstations;
     }
 

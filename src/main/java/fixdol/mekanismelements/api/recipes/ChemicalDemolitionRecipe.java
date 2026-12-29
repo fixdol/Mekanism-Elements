@@ -1,121 +1,98 @@
 package fixdol.mekanismelements.api.recipes;
 
-import mekanism.api.annotations.NothingNullByDefault;
-import mekanism.api.chemical.ChemicalStack;
-import mekanism.api.recipes.MekanismRecipe;
-import mekanism.api.recipes.vanilla_input.ItemChemicalRecipeInput;
-import mekanism.api.recipes.ingredients.ChemicalStackIngredient;
-import mekanism.api.recipes.ingredients.ItemStackIngredient;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.NotNull;
-
+import fixdol.mekanismelements.api.recipes.MSBookCategory.MSBookInfo;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.BiPredicate;
+import net.minecraft.world.item.ItemStackTemplate;
+import mekanism.api.chemical.Chemical;
+import mekanism.api.recipes.ItemStackChemicalToObjectRecipe;
+import mekanism.api.recipes.ingredients.ChemicalStackIngredient;
+import mekanism.api.recipes.ingredients.ItemStackIngredient;
+import net.minecraft.core.TypedInstance;
+import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import org.jetbrains.annotations.Contract;
 
-@NothingNullByDefault
-public abstract class ChemicalDemolitionRecipe extends MekanismRecipe<ItemChemicalRecipeInput> implements BiPredicate<@NotNull ItemStack, @NotNull ChemicalStack> {
+public abstract class ChemicalDemolitionRecipe extends ItemStackChemicalToObjectRecipe<ChemicalDemolitionRecipe.DemolitionOutput, MSBookCategory, MSBookInfo> {
+
     private final ItemStackIngredient itemInput;
-    private final ChemicalStackIngredient gasInput;
-    private final ItemStack firstOutput;
-    private final ItemStack secondOutput;
+    private final ChemicalStackIngredient chemicalInput;
+    private final ItemStackTemplate firstOutput;
+    private final ItemStackTemplate secondOutput;
 
-    /**
-     * @param itemInput Item input.
-     * @param gasInput  Chemical input.
-     * @param firstOutput    Output.
-     */
-    public ChemicalDemolitionRecipe(ItemStackIngredient itemInput, ChemicalStackIngredient gasInput, ItemStack firstOutput, ItemStack secondOutput) {
-        super();
+    protected ChemicalDemolitionRecipe(CommonInfo commonInfo, MSBookInfo bookInfo, ItemStackIngredient itemInput, ChemicalStackIngredient chemicalInput,
+          float experience, ItemStackTemplate firstOutput, ItemStackTemplate secondOutput) {
+        super(commonInfo, bookInfo, experience);
         this.itemInput = Objects.requireNonNull(itemInput, "Item input cannot be null.");
-        this.gasInput = Objects.requireNonNull(gasInput, "Chemical input cannot be null.");
-        Objects.requireNonNull(firstOutput, "Output cannot be null.");
-        if (firstOutput.isEmpty()) {
-            throw new IllegalArgumentException("Output cannot be empty.");
-        }
-        if (secondOutput.isEmpty()) {
-            throw new IllegalArgumentException("Output cannot be empty.");
-        }
-        this.firstOutput = firstOutput.copy();
-        this.secondOutput = secondOutput.copy();
+        this.chemicalInput = Objects.requireNonNull(chemicalInput, "Chemical input cannot be null.");
+        this.firstOutput = Objects.requireNonNull(firstOutput, "First output cannot be null.");
+        this.secondOutput = Objects.requireNonNull(secondOutput, "Second output cannot be null.");
     }
 
-    private ResourceLocation id;
-
-    public void setId(ResourceLocation id) {
-        this.id = id;
-    }
-
-    public ResourceLocation getId() {
-        return id;
-    }
-
-    /**
-     * Gets the input item ingredient.
-     */
+    @Override
     public ItemStackIngredient getItemInput() {
         return itemInput;
     }
 
-    /**
-     * Gets the input chemical ingredient.
-     */
-    public ChemicalStackIngredient getGasInput() {
-        return gasInput;
-    }
-
-    /**
-     * Gets a new output based on the given inputs.
-     *
-     * @param inputItem Specific item input.
-     * @param inputGas  Specific chemical input.
-     * @return New output.
-     * @apiNote While Mekanism does not currently make use of the inputs, it is important to support it and pass the proper value in case any addons define input based
-     * outputs where things like NBT may be different.
-     * @implNote The passed in inputs should <strong>NOT</strong> be modified.
-     */
-    @Contract(value = "_, _ -> new", pure = true)
-    public ItemStack getFirstOutput(ItemStack inputItem, ChemicalStack inputGas) {
-        return firstOutput.copy();
-    }
-    @Contract(value = "_, _ -> new", pure = true)
-    public ItemStack getSecondOutput(ItemStack inputItem, ChemicalStack inputGas) {
-        return secondOutput.copy();
+    @Override
+    public ChemicalStackIngredient getChemicalInput() {
+        return chemicalInput;
     }
 
     @Override
-    public boolean test(ItemStack itemStack, ChemicalStack gasStack) {
-        return itemInput.test(itemStack) && gasInput.test(gasStack);
-    }
-
-    /**
-     * For JEI, gets the output representations to display.
-     *
-     * @return Representation of the output, <strong>MUST NOT</strong> be modified.
-     */
-    public List<ItemStack> getFirstOutputDefinition() {
-        return Collections.singletonList(firstOutput);
-    }
-
-    public List<ItemStack> getSecondOutputDefinition() {
-        return Collections.singletonList(secondOutput);
+    public boolean perTickUsage() {
+        return false;
     }
 
     @Override
-    public boolean isIncomplete() {
-        return itemInput.hasNoMatchingInstances() || gasInput.hasNoMatchingInstances();
+    public List<RecipeDisplay> display() {
+        return List.of();
     }
 
-    public void write(RegistryFriendlyByteBuf buffer) {
-        ItemStackIngredient.STREAM_CODEC.encode(buffer, itemInput);
-        ChemicalStackIngredient.STREAM_CODEC.encode(buffer, gasInput);
-        ItemStack.STREAM_CODEC.encode(buffer, firstOutput);
-        ItemStack.STREAM_CODEC.encode(buffer, secondOutput);
+    @Override
+    @Contract(pure = true)
+    public DemolitionOutput getOutput(TypedInstance<Item> inputItem, TypedInstance<Chemical> inputChemical) {
+        return new DemolitionOutput(firstOutput, secondOutput);
+    }
+
+    public ItemStackTemplate getFirstOutputRaw() {
+        return firstOutput;
+    }
+
+    public ItemStackTemplate getSecondOutputRaw() {
+        return secondOutput;
+    }
+
+    @Override
+    public List<DemolitionOutput> getOutputDefinition(ContextMap contextMap) {
+        return Collections.singletonList(new DemolitionOutput(firstOutput, secondOutput));
+    }
+
+    @Override
+    public SlotDisplay getOutputDisplay() {
+        return new SlotDisplay.ItemStackSlotDisplay(firstOutput);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == this) {
+            return true;
+        } else if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ChemicalDemolitionRecipe other = (ChemicalDemolitionRecipe) o;
+        return itemInput.equals(other.itemInput) && chemicalInput.equals(other.chemicalInput) && firstOutput.equals(other.firstOutput)
+               && secondOutput.equals(other.secondOutput);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(itemInput, chemicalInput, firstOutput, secondOutput);
+    }
+
+    public record DemolitionOutput(ItemStackTemplate first, ItemStackTemplate second) {
     }
 }
-

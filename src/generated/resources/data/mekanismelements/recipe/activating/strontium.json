@@ -2,7 +2,7 @@
   "type": "mekanism:activating",
   "input": {
     "amount": 2,
-    "chemical": "mekanism:uranium_hexafluoride"
+    "ingredient": "mekanism:uranium_hexafluoride"
   },
   "output": {
     "amount": 1,

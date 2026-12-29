@@ -1,6 +1,10 @@
 package fixdol.mekanismelements.common.gas;
 
+import fixdol.mekanismelements.common.MekanismElements;
+import mekanism.api.MekanismRegistries;
+import mekanism.api.chemical.Chemical;
 import mekanism.common.base.IChemicalConstant;
+import net.minecraft.resources.ResourceKey;
 
 public enum MSChemicalConstants implements IChemicalConstant {
     ANTIMATTER("antimatter_fluid", 0xFFA464B3, 0, 240F, 0.6942F),
@@ -45,28 +49,32 @@ public enum MSChemicalConstants implements IChemicalConstant {
     }
 
     @Override
-    public String getName() {
-        return name;
+    public ResourceKey<Chemical> key() {
+        return ResourceKey.create(MekanismRegistries.Keys.CHEMICAL, MekanismElements.rl(name));
     }
 
     @Override
-    public int getColor() {
+    public int color() {
         return color;
     }
 
     @Override
-    public int getLightLevel() {
+    public int lightLevel() {
         return lightLevel;
     }
 
     @Override
-    public float getTemperature() {
+    public float temperature() {
         return temperature;
     }
 
     @Override
-    public float getDensity() {
+    public float density() {
         return density;
     }
 
+    @Override
+    public int viscosity() {
+        return 1_000;
+    }
 }

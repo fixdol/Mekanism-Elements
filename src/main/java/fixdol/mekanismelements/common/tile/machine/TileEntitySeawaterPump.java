@@ -1,220 +1,198 @@
 package fixdol.mekanismelements.common.tile.machine;
 
-import mekanism.common.tile.component.config.ConfigInfo;
+import fixdol.mekanismelements.common.capabilities.MSMachineEnergyContainer;
 import fixdol.mekanismelements.common.registries.MSBlocks;
-import fixdol.mekanismelements.common.registries.MSFluids;
-import mekanism.api.*;
-import mekanism.common.capabilities.Capabilities;
+import java.util.List;
+import mekanism.api.AutomationType;
+import mekanism.api.IContentsListener;
+import mekanism.api.RelativeSide;
+import mekanism.api.energy.IEnergyContainer;
+import mekanism.api.inventory.IInventorySlot;
 import mekanism.common.capabilities.energy.MachineEnergyContainer;
-import mekanism.common.capabilities.fluid.BasicFluidTank;
-import mekanism.common.capabilities.holder.energy.EnergyContainerHelper;
-import mekanism.common.capabilities.holder.energy.IEnergyContainerHolder;
-import mekanism.common.capabilities.holder.fluid.FluidTankHelper;
-import mekanism.common.capabilities.holder.fluid.IFluidTankHolder;
-import mekanism.common.capabilities.holder.slot.IInventorySlotHolder;
-import mekanism.common.capabilities.holder.slot.InventorySlotHelper;
-import mekanism.common.capabilities.resolver.BasicCapabilityResolver;
-import mekanism.common.integration.computer.SpecialComputerMethodWrapper;
-import mekanism.common.integration.computer.annotation.WrappingComputerMethod;
+import mekanism.common.capabilities.holder.container.IContainerHolder;
+import mekanism.common.capabilities.holder.container.MekContainerHelper;
+import mekanism.common.capabilities.holder.single.ISingleContainerHolder;
+import mekanism.common.capabilities.holder.single.SingleConfigHolder;
+import mekanism.common.inventory.container.slot.ContainerSlotType;
+import mekanism.common.inventory.container.slot.SlotOverlay;
+import mekanism.common.inventory.slot.ChemicalInventorySlot;
 import mekanism.common.inventory.slot.EnergyInventorySlot;
 import mekanism.common.inventory.slot.FluidInventorySlot;
+import mekanism.common.inventory.slot.InputInventorySlot;
 import mekanism.common.inventory.slot.OutputInventorySlot;
 import mekanism.common.lib.transmitter.TransmissionType;
-import mekanism.common.tile.component.TileComponentConfig;
-import mekanism.common.tile.component.TileComponentEjector;
-import mekanism.common.tile.prefab.TileEntityConfigurableMachine;
-import mekanism.common.util.FluidUtils;
-import mekanism.common.util.MekanismUtils;
-import mekanism.common.util.UpgradeUtils;
+import mekanism.common.tile.component.config.ConfigInfo;
+import mekanism.common.tile.component.config.DataType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.level.block.state.BlockState;
 import fixdol.mekanismelements.common.content.SeawaterPumpLocations;
+import fixdol.mekanismelements.common.registries.MSFluids;
+import mekanism.api.IConfigurable;
+import mekanism.api.fluid.IFluidTank;
+import mekanism.api.upgrade.Upgrade;
+import mekanism.api.upgrade.UpgradeIds;
+import mekanism.common.capabilities.Capabilities;
+import mekanism.common.capabilities.fluid.BasicFluidTank;
+import mekanism.common.component.containers.type.ContainerType;
+import mekanism.common.component.containers.type.IContainerType;
+import mekanism.common.tile.prefab.TileEntityConfigurableMachine;
+import mekanism.common.util.ResourceUtils;
+import mekanism.common.util.UpgradeUtils;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
-import org.jetbrains.annotations.Nullable;
-
-import javax.annotation.Nonnull;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import org.jspecify.annotations.Nullable;
 
 public class TileEntitySeawaterPump extends TileEntityConfigurableMachine implements IConfigurable {
+
     private static final int BASE_TICKS_REQUIRED = 19;
-    public static final FluidStack SEAWATER_STACK = new FluidStack(MSFluids.SEAWATER.get(), 200);
+    private static final int MAX_FLUID = 10_000;
+    public static final int SEAWATER_PER_OPERATION = 200;
 
-    @WrappingComputerMethod(wrapper = SpecialComputerMethodWrapper.ComputerFluidTankWrapper.class, methodNames = {"getFluid", "getFluidCapacity", "getFluidNeeded", "getFluidFilledPercentage"}, docPlaceholder = "buffer tank")
-    public BasicFluidTank fluidTank;
+    public IFluidTank fluidTank;
     public int ticksRequired = BASE_TICKS_REQUIRED;
-
     public int operatingTicks;
+    private int speedUpgrades;
+    @Nullable
+    private BlockCapabilityCache<ResourceHandler<FluidResource>, @Nullable Direction> fluidHandlerAbove;
 
     private MachineEnergyContainer<TileEntitySeawaterPump> energyContainer;
-
-    @WrappingComputerMethod(wrapper = SpecialComputerMethodWrapper.ComputerIInventorySlotWrapper.class, methodNames = "getInputItem", docPlaceholder = "")
     FluidInventorySlot inputSlot;
-
-    @WrappingComputerMethod(wrapper = SpecialComputerMethodWrapper.ComputerIInventorySlotWrapper.class, methodNames = "getOutputItem", docPlaceholder = "")
     OutputInventorySlot outputSlot;
-
-    @WrappingComputerMethod(wrapper = SpecialComputerMethodWrapper.ComputerIInventorySlotWrapper.class, methodNames = "getEnergyItem", docPlaceholder = "")
     private EnergyInventorySlot energySlot;
 
     public TileEntitySeawaterPump(BlockPos pos, BlockState state) {
         super(MSBlocks.SEAWATER_PUMP, pos, state);
-        // Config is created from block attributes in parent constructor
-        getConfig().setupItemIOConfig(List.of(inputSlot),List.of(outputSlot),energySlot,true);
-        
-        // Fluid Output Config - TOP and RIGHT sides
-        ConfigInfo fluidConfig = getConfig().setupOutputConfig(TransmissionType.FLUID , fluidTank , RelativeSide.TOP);
-        if (fluidConfig != null) {
-            fluidConfig.setDataType(mekanism.common.tile.component.config.DataType.OUTPUT, RelativeSide.TOP);
-            fluidConfig.setDataType(mekanism.common.tile.component.config.DataType.OUTPUT, RelativeSide.RIGHT);
-            fluidConfig.setDataType(mekanism.common.tile.component.config.DataType.OUTPUT, RelativeSide.FRONT);
-        }
-        
-        // Energy Config - all sides accept
-        ConfigInfo energyConfig = getConfig().setupInputConfig(TransmissionType.ENERGY , energyContainer);
-        if (energyConfig != null) {
-            for (RelativeSide side : RelativeSide.values()) {
-                energyConfig.setDataType(mekanism.common.tile.component.config.DataType.INPUT, side);
-            }
+        getConfig().setupItemIOConfig(List.of(inputSlot), List.of(outputSlot), energySlot, true);
+
+        ConfigInfo fluidConfig = getConfig().setupOutputConfig(TransmissionType.FLUID, fluidTank);
+        fluidConfig.setDataType(DataType.OUTPUT, RelativeSide.TOP);
+        fluidConfig.setDataType(DataType.OUTPUT, RelativeSide.RIGHT);
+        fluidConfig.setDataType(DataType.OUTPUT, RelativeSide.FRONT);
+
+        ConfigInfo energyConfig = getConfig().setupInputConfig(TransmissionType.ENERGY, energyContainer);
+        for (RelativeSide side : RelativeSide.values()) {
+            energyConfig.setDataType(DataType.INPUT, side);
         }
 
-        ejectorComponent = new TileComponentEjector(this);
-        ejectorComponent.setOutputData(getConfig(),TransmissionType.ITEM)
-                .setCanEject(type -> canFunction());
-        ejectorComponent.setOutputData(getConfig(),TransmissionType.FLUID)
-                .setCanEject(type -> canFunction());
+        ejectorComponent.setOutputData(getConfig(), TransmissionType.ITEM, TransmissionType.FLUID)
+              .setCanEject(type -> canFunction());
     }
 
     @Override
-    protected void presetVariables() {
-        super.presetVariables();
-        fluidTank = BasicFluidTank.output(10_000, this::markForSave);
-        energyContainer = MachineEnergyContainer.input(this, this::markForSave);
-    }
-
-    @Nonnull
-    @Override
-    public IFluidTankHolder getInitialFluidTanks(IContentsListener listener) {
-        FluidTankHelper builder = FluidTankHelper.forSideWithConfig(this);
-        builder.addTank(fluidTank);
-        return builder.build();
-    }
-
-    @Nonnull
-    @Override
-    protected IEnergyContainerHolder getInitialEnergyContainers(IContentsListener listener) {
-        EnergyContainerHelper builder = EnergyContainerHelper.forSideWithConfig(this);
-        builder.addContainer(energyContainer);
-        return builder.build();
-    }
-
-    @Nonnull
-    @Override
-    protected IInventorySlotHolder getInitialInventory(IContentsListener listener) {
-        InventorySlotHelper builder = InventorySlotHelper.forSideWithConfig(this);
-        builder.addSlot(inputSlot = FluidInventorySlot.drain(fluidTank, listener, 28, 20));
-        builder.addSlot(outputSlot = OutputInventorySlot.at(listener, 28, 51));
-        builder.addSlot(energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 143, 35));
+    protected IContainerHolder<IFluidTank> getInitialFluidTanks(IContentsListener listener) {
+        MekContainerHelper<IFluidTank> builder = MekContainerHelper.forSideWithFluidConfig(this);
+        builder.addContainer(fluidTank = BasicFluidTank.output(MAX_FLUID, listener));
         return builder.build();
     }
 
     @Override
-    protected boolean onUpdateServer() {
-        boolean needsUpdate = super.onUpdateServer();
-        if (SeawaterPumpLocations.canPump(this.getLevel(), this.getBlockPos())) {
-            BlockPos belowPos = this.getBlockPos().below();
-            BlockState belowState = this.getLevel().getBlockState(belowPos);
-            if (belowState.getFluidState().isSource() && belowState.getFluidState().getType() == Fluids.WATER) {
+    protected ISingleContainerHolder<IEnergyContainer> getInitialEnergyContainer(IContentsListener listener) {
+        energyContainer = MSMachineEnergyContainer.create(this, listener);
+        return SingleConfigHolder.energy(energyContainer, this);
+    }
 
-                energySlot.fillContainerOrConvert();
-                inputSlot.drainTank(outputSlot);
+    @Override
+    protected IContainerHolder<IInventorySlot> getInitialInventory(IContentsListener listener) {
+        MekContainerHelper<IInventorySlot> builder = MekContainerHelper.forSideWithItemConfig(this);
+        builder.addContainer(inputSlot = FluidInventorySlot.drain(fluidTank, listener, 28, 20, Slot.Section.INPUT));
+        builder.addContainer(outputSlot = OutputInventorySlot.at(listener, 28, 51, Slot.Section.RESULT));
+        builder.addContainer(energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 143, 35));
+        return builder.build();
+    }
 
-                if (canFunction() && SEAWATER_STACK.getAmount() <= fluidTank.getNeeded()) {
-                    long energyPerTick = energyContainer.getEnergyPerTick();
+    @Override
+    protected boolean onUpdateServer(ServerLevel level) {
+        boolean sendUpdatePacket = super.onUpdateServer(level);
+        if (!SeawaterPumpLocations.canPump(level, getBlockPos())) {
+            return sendUpdatePacket;
+        }
+        FluidState below = level.getBlockState(getBlockPos().below()).getFluidState();
+        if (!below.isSource() || below.getType() != Fluids.WATER) {
+            return sendUpdatePacket;
+        }
+        energySlot.fillContainerOrConvert(null);
+        inputSlot.drainTankIntoSlot(outputSlot, null);
 
-                    if (energyContainer.extract(energyPerTick, Action.SIMULATE, AutomationType.INTERNAL) == energyPerTick) {
-                        operatingTicks++;
-
-                        if (operatingTicks >= ticksRequired) {
-                            operatingTicks = 0;
-                            energyContainer.extract(energyPerTick, Action.EXECUTE, AutomationType.INTERNAL);
-                            fluidTank.insert(SEAWATER_STACK, Action.EXECUTE, AutomationType.INTERNAL);
-                        }
-                    }
-                }
-                if (!fluidTank.isEmpty()) {
-                    int emitRate = (int)(256L * (1 + upgradeComponent.getUpgrades(Upgrade.SPEED)));
-                    if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-                        BlockCapabilityCache<net.neoforged.neoforge.fluids.capability.IFluidHandler, net.minecraft.core.Direction> cache = 
-                            mekanism.common.capabilities.Capabilities.FLUID.createCache(serverLevel, getBlockPos().relative(Direction.UP), Direction.DOWN);
-                        FluidUtils.emit(Collections.singletonList(cache), fluidTank, emitRate);
+        FluidResource seawater = FluidResource.of(MSFluids.SEAWATER.get());
+        if (canFunction() && SEAWATER_PER_OPERATION <= fluidTank.getNeededAsInt(seawater)) {
+            int energyPerTick = energyContainer.getEnergyPerTick();
+            try (Transaction transaction = Transaction.openRoot()) {
+                if (energyContainer.extract(energyPerTick, transaction, AutomationType.INTERNAL) == energyPerTick) {
+                    operatingTicks++;
+                    //Energy is only committed on the tick that produces seawater
+                    if (operatingTicks >= ticksRequired) {
+                        operatingTicks = 0;
+                        fluidTank.insert(seawater, SEAWATER_PER_OPERATION, transaction, AutomationType.INTERNAL);
+                        transaction.commit();
                     }
                 }
             }
         }
-        return needsUpdate;
-    }
-
-    @Override
-    public void saveAdditional(@Nonnull CompoundTag nbtTags, @Nonnull HolderLookup.Provider provider) {
-        super.saveAdditional(nbtTags, provider);
-        nbtTags.putInt("progress", operatingTicks);
-    }
-
-    @Override
-    public void loadAdditional(@Nonnull CompoundTag nbt, @Nonnull HolderLookup.Provider provider) {
-        super.loadAdditional(nbt, provider);
-
-        operatingTicks = nbt.getInt("progress");
-    }
-
-    @Override
-    public InteractionResult onSneakRightClick(Player player) {
-        return InteractionResult.PASS;
-    }
-
-    @Override
-    public InteractionResult onRightClick(Player player) {
-        return InteractionResult.PASS;
-    }
-
-    public boolean canPulse() {
-        return true;
-    }
-
-    @Override
-    public void recalculateUpgrades(Upgrade upgrade) {
-        super.recalculateUpgrades(upgrade);
-        if (upgrade == Upgrade.SPEED) {
-            ticksRequired = MekanismUtils.getTicks(this, BASE_TICKS_REQUIRED);
+        if (!fluidTank.isEmpty()) {
+            if (fluidHandlerAbove == null) {
+                fluidHandlerAbove = Capabilities.FLUID.createCache(level, worldPosition.above(), Direction.DOWN);
+            }
+            ResourceUtils.emit(fluidHandlerAbove.getCapability(), fluidTank, 256 * (1 + speedUpgrades), null);
         }
+        return sendUpdatePacket;
+    }
+
+    @Override
+    public void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt("progress", operatingTicks);
+    }
+
+    @Override
+    public void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        operatingTicks = input.getIntOr("progress", 0);
+    }
+
+    @Override
+    public InteractionResult onSneakRightClick(Level level, Player player) {
+        return InteractionResult.PASS;
+    }
+
+    @Override
+    public InteractionResult onRightClick(Level level, Player player) {
+        return InteractionResult.PASS;
+    }
+
+    @Override
+    public void recalculateUpgrades(HolderGetter<Upgrade> upgrades, Holder<Upgrade> upgrade, int totalInstalled) {
+        if (upgrade.is(UpgradeIds.SPEED)) {
+            ticksRequired = UpgradeUtils.getTicks(BASE_TICKS_REQUIRED, upgrade, totalInstalled);
+            speedUpgrades = totalInstalled;
+        }
+        super.recalculateUpgrades(upgrades, upgrade, totalInstalled);
     }
 
     @Override
     public int getRedstoneLevel() {
-        return MekanismUtils.redstoneLevelFromContents(fluidTank.getFluidAmount(), fluidTank.getCapacity());
-    }
-
-    protected boolean makesComparatorDirty(@Nullable TransmissionType type) {
-        return type == TransmissionType.FLUID;
+        return ContainerType.FLUID.getRedstoneSignalFromContainer(fluidTank);
     }
 
     @Override
-    public List<Component> getInfo(Upgrade upgrade) {
-        return UpgradeUtils.getMultScaledInfo(this, upgrade);
+    protected boolean makesComparatorDirty(IContainerType<?, ?> type) {
+        return type == ContainerType.FLUID;
     }
 
-    public MachineEnergyContainer<TileEntitySeawaterPump> getEnergyContainer() {
+    public MachineEnergyContainer<TileEntitySeawaterPump> energyContainer() {
         return energyContainer;
     }
 }
-

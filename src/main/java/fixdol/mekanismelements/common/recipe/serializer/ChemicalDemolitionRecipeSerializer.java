@@ -1,57 +1,48 @@
 package fixdol.mekanismelements.common.recipe.serializer;
 
-import fixdol.mekanismelements.api.recipes.ChemicalDemolitionRecipe;
-import com.mojang.serialization.MapCodec;
+import fixdol.mekanismelements.api.recipes.MSBookCategory.MSBookInfo;
+import mekanism.api.recipes.MekanismRecipe;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.item.crafting.Recipe;
+
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fixdol.mekanismelements.api.recipes.ChemicalDemolitionRecipe;
 import mekanism.api.SerializationConstants;
-import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.recipes.ingredients.ChemicalStackIngredient;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
-import mekanism.common.Mekanism;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import org.jetbrains.annotations.NotNull;
 
-public class ChemicalDemolitionRecipeSerializer<RECIPE extends ChemicalDemolitionRecipe> implements RecipeSerializer<RECIPE> {
-    private final ChemicalDemolitionRecipeSerializer.IFactory<RECIPE> factory;
-    private final MapCodec<RECIPE> codec;
-    private final StreamCodec<RegistryFriendlyByteBuf, RECIPE> streamCodec;
+public final class ChemicalDemolitionRecipeSerializer {
 
-    public ChemicalDemolitionRecipeSerializer(ChemicalDemolitionRecipeSerializer.IFactory<RECIPE> factory) {
-        this.factory = factory;
-        this.codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
+    private ChemicalDemolitionRecipeSerializer() {
+    }
+
+    public static <RECIPE extends ChemicalDemolitionRecipe> RecipeSerializer<RECIPE> create(IFactory<RECIPE> factory) {
+        return new RecipeSerializer<>(RecordCodecBuilder.<RECIPE>mapCodec(instance -> instance.group(
+                Recipe.CommonInfo.MAP_CODEC.forGetter(MekanismRecipe::commonInfo),
+                MSBookInfo.MAP_CODEC.forGetter(MekanismRecipe::bookInfo),
                 ItemStackIngredient.CODEC.fieldOf(SerializationConstants.ITEM_INPUT).forGetter(ChemicalDemolitionRecipe::getItemInput),
-                ChemicalStackIngredient.CODEC.fieldOf(SerializationConstants.CHEMICAL_INPUT).forGetter(ChemicalDemolitionRecipe::getGasInput),
-                ItemStack.CODEC.fieldOf(SerializationConstants.MAIN_OUTPUT).forGetter(recipe -> recipe.getFirstOutput(ItemStack.EMPTY, ChemicalStack.EMPTY)),
-                ItemStack.CODEC.fieldOf(SerializationConstants.SECONDARY_OUTPUT).forGetter(recipe -> recipe.getSecondOutput(ItemStack.EMPTY, ChemicalStack.EMPTY))
-        ).apply(instance, factory::create));
-
-        this.streamCodec = StreamCodec.composite(
+                ChemicalStackIngredient.CODEC.fieldOf(SerializationConstants.CHEMICAL_INPUT).forGetter(ChemicalDemolitionRecipe::getChemicalInput),
+                ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf(SerializationConstants.EXPERIENCE, 0F).forGetter(MekanismRecipe::experience),
+                ItemStackTemplate.CODEC.fieldOf(SerializationConstants.MAIN_OUTPUT).forGetter(ChemicalDemolitionRecipe::getFirstOutputRaw),
+                ItemStackTemplate.CODEC.fieldOf(SerializationConstants.SECONDARY_OUTPUT).forGetter(ChemicalDemolitionRecipe::getSecondOutputRaw)
+        ).apply(instance, factory::create)), StreamCodec.composite(
+                Recipe.CommonInfo.STREAM_CODEC, MekanismRecipe::commonInfo,
+                MSBookInfo.STREAM_CODEC, MekanismRecipe::bookInfo,
                 ItemStackIngredient.STREAM_CODEC, ChemicalDemolitionRecipe::getItemInput,
-                ChemicalStackIngredient.STREAM_CODEC, ChemicalDemolitionRecipe::getGasInput,
-                ItemStack.STREAM_CODEC, recipe -> recipe.getFirstOutput(ItemStack.EMPTY, ChemicalStack.EMPTY),
-                ItemStack.STREAM_CODEC, recipe -> recipe.getSecondOutput(ItemStack.EMPTY, ChemicalStack.EMPTY),
+                ChemicalStackIngredient.STREAM_CODEC, ChemicalDemolitionRecipe::getChemicalInput,
+                ByteBufCodecs.FLOAT, MekanismRecipe::experience,
+                ItemStackTemplate.STREAM_CODEC, ChemicalDemolitionRecipe::getFirstOutputRaw,
+                ItemStackTemplate.STREAM_CODEC, ChemicalDemolitionRecipe::getSecondOutputRaw,
                 factory::create
-        );
-    }
-
-    @Override
-    @NotNull
-    public MapCodec<RECIPE> codec() {
-        return this.codec;
-    }
-
-    @Override
-    @NotNull
-    public StreamCodec<RegistryFriendlyByteBuf, RECIPE> streamCodec() {
-        return this.streamCodec;
+        ));
     }
 
     @FunctionalInterface
     public interface IFactory<RECIPE extends ChemicalDemolitionRecipe> {
-        RECIPE create(ItemStackIngredient itemInput, ChemicalStackIngredient gasInput, ItemStack firstOutput, ItemStack secondOutput);
+        RECIPE create(Recipe.CommonInfo commonInfo, MSBookInfo bookInfo, ItemStackIngredient itemInput, ChemicalStackIngredient gasInput, float experience, ItemStackTemplate firstOutput, ItemStackTemplate secondOutput);
     }
 }
-

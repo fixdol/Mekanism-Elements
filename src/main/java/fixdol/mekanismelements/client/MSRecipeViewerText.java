@@ -23,7 +23,7 @@ public final class MSRecipeViewerText {
     public static List<Component> wrapForInnerScreen(Component text) {
         return Minecraft.getInstance().font.getSplitter()
                 .splitLines(text, INNER_SCREEN_TEXT_WIDTH, Style.EMPTY).stream()
-                .<Component>map(line -> Component.literal(line.getString()))
+                .<Component>map(line -> Component.literal(line.getString(Integer.MAX_VALUE)))
                 .toList();
     }
 }
