@@ -3,7 +3,7 @@ name: Build and Release
 on:
   push:
     branches:
-      - "Neo/1.21.1"
+      - "Neo/1.21.1-mk"
 
 jobs:
   build:
@@ -30,7 +30,7 @@ jobs:
           VERSION=$(grep '^mod_version=' gradle.properties | cut -d'=' -f2)
           echo "mod_version=$VERSION" >> $GITHUB_OUTPUT
           MC=$(grep '^minecraft_version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
-          echo "release_version=${MC}-${VERSION}" >> $GITHUB_OUTPUT
+          echo "release_version=${MC}-mk-${VERSION}" >> $GITHUB_OUTPUT
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -81,7 +81,7 @@ jobs:
           CHANGELOG=$(awk -v v="$MOD_VERSION" 'index($0, "## 🚀 [") == 1 || index($0, "🚀 [") == 1 { if (found) exit; if (index($0, "## 🚀 [" v "-") == 1) found=1 } found' CHANGELOG.md)
           [ -n "$CHANGELOG" ] || CHANGELOG="Mekanism: Elements $MOD_VERSION for Minecraft $MC."
           # A jar that is already on CurseForge (marked with a ref once it was uploaded) is not uploaded again
-          marker="refs/curseforge/$MC-$MOD_VERSION"
+          marker="refs/curseforge/$MC-mk-$MOD_VERSION"
           if git ls-remote --exit-code origin "$marker" > /dev/null; then
             echo "$LOADER_NAME $MC $MOD_VERSION is already on CurseForge ($marker), not uploading it again"
             exit 0
@@ -96,7 +96,11 @@ jobs:
             --arg name "$name" \
             --arg mc "$MC" --arg loader "$LOADER_NAME" \
             '{changelog: $changelog, changelogType: "text", releaseType: $type, displayName: $name,
-              gameVersionNames: [$mc, $loader, "Client", "Server"]}')
+              gameVersionNames: [$mc, $loader, "Client", "Server"],
+              relations: {projects: [
+                {slug: "modern-mekanism", type: "requiredDependency"},
+                {slug: "modern-mekanism-generators", type: "requiredDependency"},
+                {slug: "patchouli", type: "requiredDependency"}]}}')
           echo "Uploading $jar to CurseForge as a $RELEASE_TYPE for $LOADER_NAME $MC"
           curl -sS --fail-with-body -X POST \
             "https://minecraft.curseforge.com/api/projects/$CURSEFORGE_PROJECT_ID/upload-file" \
