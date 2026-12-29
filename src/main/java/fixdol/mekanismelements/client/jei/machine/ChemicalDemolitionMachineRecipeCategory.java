@@ -22,7 +22,7 @@ import mezz.jei.api.helpers.ICodecHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import com.mojang.serialization.Codec;
 import org.jetbrains.annotations.NotNull;
 
@@ -61,7 +61,7 @@ public class ChemicalDemolitionMachineRecipeCategory extends BaseRecipeCategory<
     }
 
     @Override
-    public ResourceLocation getRegistryName(ChemicalDemolitionRecipe recipe) {
+    public Identifier getRegistryName(ChemicalDemolitionRecipe recipe) {
         return recipe.getId();
     }
 }

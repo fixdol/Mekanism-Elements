@@ -1,5 +1,7 @@
 package fixdol.mekanismelements.common.tile.machine;
 
+import mekanism.common.tile.component.config.DataType;
+import mekanism.common.attachments.containers.ContainerType;
 import mekanism.common.tile.component.config.ConfigInfo;
 import fixdol.mekanismelements.common.registries.MSBlocks;
 import fixdol.mekanismelements.common.registries.MSFluids;
@@ -28,8 +30,8 @@ import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.UpgradeUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import fixdol.mekanismelements.common.content.SeawaterPumpLocations;
 import net.minecraft.world.InteractionResult;
@@ -37,7 +39,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
+import mekanism.common.capabilities.LegacyCapabilityCache;
+import net.minecraft.server.level.ServerLevel;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.Nonnull;
@@ -74,16 +78,16 @@ public class TileEntitySeawaterPump extends TileEntityConfigurableMachine implem
         // Fluid Output Config - TOP and RIGHT sides
         ConfigInfo fluidConfig = getConfig().setupOutputConfig(TransmissionType.FLUID , fluidTank , RelativeSide.TOP);
         if (fluidConfig != null) {
-            fluidConfig.setDataType(mekanism.common.tile.component.config.DataType.OUTPUT, RelativeSide.TOP);
-            fluidConfig.setDataType(mekanism.common.tile.component.config.DataType.OUTPUT, RelativeSide.RIGHT);
-            fluidConfig.setDataType(mekanism.common.tile.component.config.DataType.OUTPUT, RelativeSide.FRONT);
+            fluidConfig.setDataType(DataType.OUTPUT, RelativeSide.TOP);
+            fluidConfig.setDataType(DataType.OUTPUT, RelativeSide.RIGHT);
+            fluidConfig.setDataType(DataType.OUTPUT, RelativeSide.FRONT);
         }
         
         // Energy Config - all sides accept
         ConfigInfo energyConfig = getConfig().setupInputConfig(TransmissionType.ENERGY , energyContainer);
         if (energyConfig != null) {
             for (RelativeSide side : RelativeSide.values()) {
-                energyConfig.setDataType(mekanism.common.tile.component.config.DataType.INPUT, side);
+                energyConfig.setDataType(DataType.INPUT, side);
             }
         }
 
@@ -153,9 +157,9 @@ public class TileEntitySeawaterPump extends TileEntityConfigurableMachine implem
                 }
                 if (!fluidTank.isEmpty()) {
                     int emitRate = (int)(256L * (1 + upgradeComponent.getUpgrades(Upgrade.SPEED)));
-                    if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-                        BlockCapabilityCache<net.neoforged.neoforge.fluids.capability.IFluidHandler, net.minecraft.core.Direction> cache = 
-                            mekanism.common.capabilities.Capabilities.FLUID.createCache(serverLevel, getBlockPos().relative(Direction.UP), Direction.DOWN);
+                    if (level instanceof ServerLevel serverLevel) {
+                        LegacyCapabilityCache<IFluidHandler> cache =
+                            Capabilities.FLUID.createCache(serverLevel, getBlockPos().relative(Direction.UP), Direction.DOWN);
                         FluidUtils.emit(Collections.singletonList(cache), fluidTank, emitRate);
                     }
                 }
@@ -165,16 +169,16 @@ public class TileEntitySeawaterPump extends TileEntityConfigurableMachine implem
     }
 
     @Override
-    public void saveAdditional(@Nonnull CompoundTag nbtTags, @Nonnull HolderLookup.Provider provider) {
-        super.saveAdditional(nbtTags, provider);
+    public void saveAdditional(ValueOutput nbtTags) {
+        super.saveAdditional(nbtTags);
         nbtTags.putInt("progress", operatingTicks);
     }
 
     @Override
-    public void loadAdditional(@Nonnull CompoundTag nbt, @Nonnull HolderLookup.Provider provider) {
-        super.loadAdditional(nbt, provider);
+    public void loadAdditional(ValueInput nbt) {
+        super.loadAdditional(nbt);
 
-        operatingTicks = nbt.getInt("progress");
+        operatingTicks = nbt.getIntOr("progress", 0);
     }
 
     @Override
@@ -204,8 +208,9 @@ public class TileEntitySeawaterPump extends TileEntityConfigurableMachine implem
         return MekanismUtils.redstoneLevelFromContents(fluidTank.getFluidAmount(), fluidTank.getCapacity());
     }
 
-    protected boolean makesComparatorDirty(@Nullable TransmissionType type) {
-        return type == TransmissionType.FLUID;
+    @Override
+    protected boolean makesComparatorDirty(ContainerType<?, ?, ?> type) {
+        return type == ContainerType.FLUID;
     }
 
     @Override

@@ -10,8 +10,9 @@ import mekanism.common.registries.MekanismBlocks;
 import mekanism.common.registries.MekanismCreativeTabs;
 import mekanism.common.util.ChemicalUtil;
 import mekanism.generators.common.MekanismGenerators;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
+import net.neoforged.fml.ModList;
 import vazkii.patchouli.api.PatchouliAPI;
 
 public class MSCreativeTab {
@@ -29,13 +30,16 @@ public class MSCreativeTab {
                           displayParameters.holders().lookupOrThrow(MekanismAPI.CHEMICAL_REGISTRY_NAME)
                                   .listElements()
                                   .filter(holder -> {
-                                      String namespace = holder.key().location().getNamespace();
+                                      String namespace = holder.key().identifier().getNamespace();
                                       return namespace.equals(MekanismElements.MODID) && 
                                              !holder.is(MekanismAPITags.Chemicals.HIDDEN_FROM_RECIPE_VIEWERS) && 
                                              !holder.is(MekanismAPI.EMPTY_CHEMICAL_KEY);
                                   })
                                   .forEach(holder -> output.accept(ChemicalUtil.getFilledVariant(MekanismBlocks.CREATIVE_CHEMICAL_TANK.getItemHolder(), holder)));
-                          output.accept(PatchouliAPI.get().getBookStack(ResourceLocation.fromNamespaceAndPath(MekanismElements.MODID, "guide")));
+                          // Optional: the guide only exists when Patchouli is installed
+                          if (ModList.get().isLoaded("patchouli")) {
+                              output.accept(PatchouliAPI.get().getBookStack(Identifier.fromNamespaceAndPath(MekanismElements.MODID, "guide")));
+                          }
                       })
     );
 }

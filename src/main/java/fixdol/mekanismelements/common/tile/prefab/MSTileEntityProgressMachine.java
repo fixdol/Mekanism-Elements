@@ -11,8 +11,8 @@ import mekanism.common.inventory.container.sync.SyncableInt;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.UpgradeUtils;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
@@ -54,14 +54,14 @@ public abstract class MSTileEntityProgressMachine<RECIPE extends MekanismRecipe<
     }
 
     @Override
-    public void loadAdditional(@NotNull CompoundTag nbt, @NotNull HolderLookup.Provider provider) {
-        super.loadAdditional(nbt, provider);
-        operatingTicks = nbt.getInt("progress");
+    public void loadAdditional(ValueInput nbt) {
+        super.loadAdditional(nbt);
+        operatingTicks = nbt.getIntOr("progress", 0);
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag nbtTags, @NotNull HolderLookup.Provider provider) {
-        super.saveAdditional(nbtTags, provider);
+    public void saveAdditional(ValueOutput nbtTags) {
+        super.saveAdditional(nbtTags);
         nbtTags.putInt("progress", getOperatingTicks());
     }
 

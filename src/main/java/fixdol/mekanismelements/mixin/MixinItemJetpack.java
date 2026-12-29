@@ -1,5 +1,6 @@
 package fixdol.mekanismelements.mixin;
 
+import mekanism.api.Action;
 import mekanism.common.item.gear.ItemJetpack;
 import mekanism.common.registries.MekanismChemicals;
 import mekanism.common.capabilities.Capabilities;
@@ -50,7 +51,7 @@ public abstract class MixinItemJetpack {
             ChemicalStack stored = chemicalHandler.getChemicalInTank(0);
             if (stored.is(MSGases.AMMONIA)) {
                 if (Math.random() < 0.2) {
-                    chemicalHandler.extractChemical(MSGases.AMMONIA.asStack(1), mekanism.api.Action.EXECUTE);
+                    chemicalHandler.extractChemical(MSGases.AMMONIA.asStack(1), Action.EXECUTE);
                 }
                 ci.cancel();
             }

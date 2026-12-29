@@ -9,7 +9,6 @@
     "item": "mekanismelements:syringe"
   },
   "output": {
-    "count": 1,
     "id": "mekanismelements:syringe_flame_retardant"
   },
   "per_tick_usage": false

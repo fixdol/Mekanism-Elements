@@ -1,5 +1,6 @@
 package fixdol.mekanismelements.client.jei.machine;
 
+import com.mojang.serialization.Codec;
 import fixdol.mekanismelements.client.MSRecipeViewerText;
 import fixdol.mekanismelements.common.registries.MSGases;
 import mekanism.api.chemical.Chemical;
@@ -18,7 +19,7 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
@@ -48,12 +49,12 @@ public class AirCompressorRecipeCategory extends BaseRecipeCategory<AirCompresso
     }
 
     @Override
-    public com.mojang.serialization.Codec<AirCompressorInfoRecipe> getCodec(ICodecHelper codecHelper, IRecipeManager recipeManager) {
+    public Codec<AirCompressorInfoRecipe> getCodec(ICodecHelper codecHelper, IRecipeManager recipeManager) {
         return null;
     }
 
     @Override
-    public ResourceLocation getRegistryName(AirCompressorInfoRecipe recipe) {
+    public Identifier getRegistryName(AirCompressorInfoRecipe recipe) {
         return null;
     }
 }

@@ -1,5 +1,6 @@
 package fixdol.mekanismelements.common.recipe.lookup;
 
+import mekanism.api.chemical.Chemical;
 import fixdol.mekanismelements.common.recipe.lookup.cache.MSDoubleInputRecipeCache;
 import fixdol.mekanismelements.common.recipe.lookup.cache.MSInputRecipeCache;
 import mekanism.api.chemical.ChemicalStack;
@@ -117,14 +118,14 @@ public interface IMSDoubleRecipeLookupHandler <INPUT_A, INPUT_B, RECIPE extends 
          * Helper wrapper to convert a chemical to a chemical stack and pass it to {@link #containsRecipeBA(Object, Object)} to make validity predicates easier and
          * cleaner.
          */
-        default boolean containsRecipeBA(INPUT inputA, mekanism.api.chemical.Chemical inputB) {
+        default boolean containsRecipeBA(INPUT inputA, Chemical inputB) {
             return containsRecipeBA(inputA, new ChemicalStack(inputB, 1));
         }
 
         /**
          * Helper wrapper to convert a chemical to a chemical stack and pass it to {@link #containsRecipeB(Object)} to make validity predicates easier and cleaner.
          */
-        default boolean containsRecipeB(mekanism.api.chemical.Chemical input) {
+        default boolean containsRecipeB(Chemical input) {
             return containsRecipeB(new ChemicalStack(input, 1));
         }
     }

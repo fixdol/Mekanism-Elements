@@ -13,7 +13,7 @@ import mekanism.common.inventory.container.tile.MekanismTileContainer;
 import mekanism.common.inventory.warning.WarningTracker;
 import mekanism.common.util.text.EnergyDisplay;
 import mekanism.common.util.text.TextUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -58,9 +58,9 @@ public class GuiSeawaterPump extends GuiConfigurableTile<TileEntitySeawaterPump,
 
 
     @Override
-    protected void drawForegroundText(@Nonnull GuiGraphics matrix, int mouseX, int mouseY) {
+    protected void drawForegroundText(@Nonnull GuiGraphicsExtractor matrix, int mouseX, int mouseY) {
         renderTitleText(matrix);
-        matrix.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, titleTextColor());
+        renderInventoryText(matrix);
         super.drawForegroundText(matrix, mouseX, mouseY);
     }
 }

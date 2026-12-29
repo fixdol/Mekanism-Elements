@@ -1,5 +1,8 @@
 package fixdol.mekanismelements.mixin;
 
+import mekanism.api.datamaps.IMekanismDataMapTypes;
+import mekanism.api.AutomationType;
+import mekanism.api.Action;
 import fixdol.mekanismelements.common.config.MSConfig;
 import mekanism.api.datamaps.chemical.attribute.ChemicalFuel;
 import mekanism.api.chemical.ChemicalStack;
@@ -46,7 +49,7 @@ public class MixinTileEntityGasGenerator {
         long energyStored = self.getEnergyContainer().getEnergy();
         long energyCapacity = self.getEnergyContainer().getMaxEnergy();
         boolean canFunction = self.canFunction();
-        long insertResult = self.getEnergyContainer().insert(generationRate, mekanism.api.Action.SIMULATE, mekanism.api.AutomationType.INTERNAL);
+        long insertResult = self.getEnergyContainer().insert(generationRate, Action.SIMULATE, AutomationType.INTERNAL);
         boolean conditionResult = !tankEmpty && canFunction && insertResult == 0L;
 
         logger.info("[GasGenerator Debug] Tick: tankEmpty={}, canFunction={}, generationRate={}, insertResult={}, conditionResult={}, energyStored={}/{}, fuelTankStored={}",
@@ -55,7 +58,7 @@ public class MixinTileEntityGasGenerator {
         if (!tankEmpty) {
             ChemicalFuel fuel = fuelTank.getFuel();
             ChemicalStack stack = fuelTank.getStack();
-            mekanism.api.datamaps.chemical.attribute.ChemicalFuel directFuel = stack.getData(mekanism.api.datamaps.IMekanismDataMapTypes.INSTANCE.chemicalFuel());
+            ChemicalFuel directFuel = stack.getData(IMekanismDataMapTypes.INSTANCE.chemicalFuel());
 
             if (fuel != null) {
                 logger.info("[GasGenerator Debug] Fuel details: fuel_burnTicks={}, fuel_energyPerTick={}, burnTicks={}, maxBurnTicks={}, stack={}, directFuel={}",

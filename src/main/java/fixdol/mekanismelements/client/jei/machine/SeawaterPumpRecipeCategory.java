@@ -1,5 +1,6 @@
 package fixdol.mekanismelements.client.jei.machine;
 
+import com.mojang.serialization.Codec;
 import fixdol.mekanismelements.client.MSRecipeViewerText;
 import fixdol.mekanismelements.common.registries.MSFluids;
 import mekanism.client.gui.element.GuiInnerScreen;
@@ -16,7 +17,7 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
@@ -47,12 +48,12 @@ public class SeawaterPumpRecipeCategory extends BaseRecipeCategory<SeawaterPumpI
     }
 
     @Override
-    public com.mojang.serialization.Codec<SeawaterPumpInfoRecipe> getCodec(ICodecHelper codecHelper, IRecipeManager recipeManager) {
+    public Codec<SeawaterPumpInfoRecipe> getCodec(ICodecHelper codecHelper, IRecipeManager recipeManager) {
         return null;
     }
 
     @Override
-    public ResourceLocation getRegistryName(SeawaterPumpInfoRecipe recipe) {
+    public Identifier getRegistryName(SeawaterPumpInfoRecipe recipe) {
         return null;
     }
 }

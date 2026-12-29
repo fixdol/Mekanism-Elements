@@ -1,5 +1,6 @@
 package fixdol.mekanismelements.common.tile.machine;
 
+import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
 import mekanism.common.tile.component.config.ConfigInfo;
 import mekanism.common.tile.component.config.DataType;
 import fixdol.mekanismelements.api.recipes.RadiationIrradiatingRecipe;
@@ -38,7 +39,7 @@ import mekanism.common.capabilities.holder.slot.InventorySlotHelper;
 import mekanism.common.integration.computer.SpecialComputerMethodWrapper;
 import mekanism.common.integration.computer.annotation.ComputerMethod;
 import mekanism.common.integration.computer.annotation.WrappingComputerMethod;
-import mekanism.common.integration.computer.computercraft.ComputerConstants;
+import mekanism.common.util.ComputerConstants;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.inventory.slot.EnergyInventorySlot;
 import mekanism.common.inventory.slot.InputInventorySlot;
@@ -117,7 +118,7 @@ public class TileEntityRadiationIrradiator extends MSTileEntityProgressMachine<R
 
         ejectorComponent = new TileComponentEjector(this);
         ejectorComponent.setOutputData(getConfig(), TransmissionType.ITEM, TransmissionType.CHEMICAL)
-                .setCanTankEject(tank -> tank != injectTank);
+                .setCanChemicalTankEject((type, tank) -> tank != injectTank);
 
         itemInputHandler = InputHelper.getInputHandler(inputSlot, CachedRecipe.OperationTracker.RecipeError.NOT_ENOUGH_INPUT);
         chemicalInputHandler = InputHelper.getInputHandler(injectTank, CachedRecipe.OperationTracker.RecipeError.NOT_ENOUGH_SECONDARY_INPUT);
@@ -220,7 +221,7 @@ public class TileEntityRadiationIrradiator extends MSTileEntityProgressMachine<R
     }
 
     @Override
-    public void onCachedRecipeChanged(@Nullable mekanism.api.recipes.cache.CachedRecipe<RadiationIrradiatingRecipe> cachedRecipe, int cacheIndex) {
+    public void onCachedRecipeChanged(@Nullable CachedRecipe<RadiationIrradiatingRecipe> cachedRecipe, int cacheIndex) {
         clearRecipeErrors(cacheIndex);
     }
 
@@ -242,7 +243,7 @@ public class TileEntityRadiationIrradiator extends MSTileEntityProgressMachine<R
     //End methods IComputerTile
 
     @Override
-    public mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType<RadiationIrradiatingRecipe> recipeViewerType() {
+    public IRecipeViewerRecipeType<RadiationIrradiatingRecipe> recipeViewerType() {
         return MSJEIRecipeType.RADIATION_IRRADIATOR;
     }
 }

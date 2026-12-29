@@ -1,5 +1,6 @@
 package fixdol.mekanismelements.common.recipe.lookup.cache;
 
+import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.recipe.MSRecipeType;
 import mekanism.api.recipes.MekanismRecipe;
 import mekanism.api.recipes.ingredients.InputIngredient;
@@ -139,7 +140,7 @@ public abstract class MSDoubleInputRecipeCache <INPUT_A, INGREDIENT_A extends In
         if (cacheA.isEmpty(inputA) || cacheB.isEmpty(inputB)) {
             //Don't allow empty inputs
             if (world != null && world.getGameTime() % 100 == 0) {
-                 fixdol.mekanismelements.common.MekanismElements.logger.info("DEBUG: findFirstRecipe EMPTY? A: {} | B: {} | RecipeType: {}", cacheA.isEmpty(inputA), cacheB.isEmpty(inputB), recipeType);
+                 MekanismElements.logger.info("DEBUG: findFirstRecipe EMPTY? A: {} | B: {} | RecipeType: {}", cacheA.isEmpty(inputA), cacheB.isEmpty(inputB), recipeType);
             }
             return null;
         }

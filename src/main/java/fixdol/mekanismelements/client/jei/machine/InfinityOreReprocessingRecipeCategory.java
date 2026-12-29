@@ -20,7 +20,7 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 public class InfinityOreReprocessingRecipeCategory extends BaseRecipeCategory<InfinityOreReprocessingRecipe> {
@@ -54,7 +54,7 @@ public class InfinityOreReprocessingRecipeCategory extends BaseRecipeCategory<In
     }
 
     @Override
-    public ResourceLocation getRegistryName(InfinityOreReprocessingRecipe recipe) {
+    public Identifier getRegistryName(InfinityOreReprocessingRecipe recipe) {
         return recipe.getId();
     }
 }

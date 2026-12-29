@@ -1,5 +1,8 @@
 package fixdol.mekanismelements.client.jei.machine;
 
+import net.minecraft.resources.Identifier;
+import fixdol.mekanismelements.common.registries.MSRecipeSerializers;
+import com.mojang.serialization.Codec;
 import fixdol.mekanismelements.api.recipes.RadiationIrradiatingRecipe;
 import fixdol.mekanismelements.common.registries.MSBlocks;
 import fixdol.mekanismelements.common.tile.machine.TileEntityRadiationIrradiator;
@@ -73,12 +76,12 @@ public class RadiationIrradiatorRecipeCategory extends BaseRecipeCategory<Radiat
     }
 
     @Override
-    public com.mojang.serialization.Codec<RadiationIrradiatingRecipe> getCodec(ICodecHelper codecHelper, IRecipeManager recipeManager) {
-        return fixdol.mekanismelements.common.registries.MSRecipeSerializers.RADIATION_IRRADIATOR.get().codec().codec();
+    public Codec<RadiationIrradiatingRecipe> getCodec(ICodecHelper codecHelper, IRecipeManager recipeManager) {
+        return MSRecipeSerializers.RADIATION_IRRADIATOR.get().codec().codec();
     }
 
     @Override
-    public net.minecraft.resources.ResourceLocation getRegistryName(RadiationIrradiatingRecipe recipe) {
+    public Identifier getRegistryName(RadiationIrradiatingRecipe recipe) {
         return recipe.getId();
     }
 }

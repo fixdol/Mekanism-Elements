@@ -1,5 +1,6 @@
 package fixdol.mekanismelements.common.tile.machine;
 
+import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
 import mekanism.common.tile.component.config.ConfigInfo;
 import mekanism.common.tile.component.config.DataType;
 import fixdol.mekanismelements.api.recipes.AdsorptionRecipe;
@@ -40,7 +41,7 @@ import mekanism.common.capabilities.holder.slot.InventorySlotHelper;
 import mekanism.common.integration.computer.SpecialComputerMethodWrapper;
 import mekanism.common.integration.computer.annotation.ComputerMethod;
 import mekanism.common.integration.computer.annotation.WrappingComputerMethod;
-import mekanism.common.integration.computer.computercraft.ComputerConstants;
+import mekanism.common.util.ComputerConstants;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.inventory.slot.EnergyInventorySlot;
 import mekanism.common.inventory.slot.chemical.ChemicalInventorySlot;
@@ -87,7 +88,7 @@ public class TileEntityAdsorptionSeparator extends MSTileEntityProgressMachine<A
         private final IInputHandler<@NotNull ItemStack> itemInputHandler;
         private final IInputHandler<@NotNull FluidStack> fluidInputHandler;
 
-        private MachineEnergyContainer<fixdol.mekanismelements.common.tile.machine.TileEntityAdsorptionSeparator> energyContainer;
+        private MachineEnergyContainer<TileEntityAdsorptionSeparator> energyContainer;
         @WrappingComputerMethod(wrapper = SpecialComputerMethodWrapper.ComputerIInventorySlotWrapper.class, methodNames = "getInputItem", docPlaceholder = "input slot")
         MSInputInventorySlot inputSlot;
         @WrappingComputerMethod(wrapper = SpecialComputerMethodWrapper.ComputerIInventorySlotWrapper.class, methodNames = "getOutputItem", docPlaceholder = "output slot")
@@ -124,7 +125,7 @@ public class TileEntityAdsorptionSeparator extends MSTileEntityProgressMachine<A
 
             ejectorComponent = new TileComponentEjector(this);
             ejectorComponent.setOutputData(getConfig(), TransmissionType.ITEM, TransmissionType.FLUID, TransmissionType.CHEMICAL)
-                    .setCanTankEject(tank -> tank != inputTank);
+                    .setCanFluidTankEject((type, tank) -> tank != inputTank);
 
             itemInputHandler = InputHelper.getInputHandler(inputSlot, CachedRecipe.OperationTracker.RecipeError.NOT_ENOUGH_INPUT);
             fluidInputHandler = InputHelper.getInputHandler(inputTank, CachedRecipe.OperationTracker.RecipeError.NOT_ENOUGH_SECONDARY_INPUT);
@@ -223,11 +224,11 @@ public class TileEntityAdsorptionSeparator extends MSTileEntityProgressMachine<A
     }
 
     @Override
-    public void onCachedRecipeChanged(@Nullable mekanism.api.recipes.cache.CachedRecipe<AdsorptionRecipe> cachedRecipe, int cacheIndex) {
+    public void onCachedRecipeChanged(@Nullable CachedRecipe<AdsorptionRecipe> cachedRecipe, int cacheIndex) {
         clearRecipeErrors(cacheIndex);
     }
 
-    public MachineEnergyContainer<fixdol.mekanismelements.common.tile.machine.TileEntityAdsorptionSeparator> getEnergyContainer() {
+    public MachineEnergyContainer<TileEntityAdsorptionSeparator> getEnergyContainer() {
             return energyContainer;
         }
 
@@ -243,7 +244,7 @@ public class TileEntityAdsorptionSeparator extends MSTileEntityProgressMachine<A
         }
 
     @Override
-    public mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType<AdsorptionRecipe> recipeViewerType() {
+    public IRecipeViewerRecipeType<AdsorptionRecipe> recipeViewerType() {
         return MSJEIRecipeType.ADSORPTION_SEPARATOR;
     }
 }

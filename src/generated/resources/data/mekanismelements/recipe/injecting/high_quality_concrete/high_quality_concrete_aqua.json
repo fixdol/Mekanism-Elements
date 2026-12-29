@@ -9,7 +9,6 @@
     "item": "mekanismelements:powder_high_quality_concrete_aqua"
   },
   "output": {
-    "count": 1,
     "id": "mekanismelements:clump_high_quality_concrete_aqua"
   },
   "per_tick_usage": false

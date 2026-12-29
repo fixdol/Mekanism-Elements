@@ -1,32 +1,30 @@
 package fixdol.mekanismelements.api.recipes;
 
+import fixdol.mekanismelements.api.recipes.vanilla_input.SingleItemFluidRecipeInput;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.recipes.MekanismRecipe;
-import mekanism.api.recipes.vanilla_input.FluidRecipeInput;
+import java.util.function.BiPredicate;
 import mekanism.api.recipes.ingredients.FluidStackIngredient;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.BiPredicate;
 
-public abstract class AdsorptionRecipe extends MekanismRecipe<FluidRecipeInput> implements BiPredicate<@NotNull ItemStack, @NotNull FluidStack> {
+public abstract class AdsorptionRecipe extends MekanismRecipe<SingleItemFluidRecipeInput> implements BiPredicate<ItemStack, FluidStack> {
     private final ItemStackIngredient itemInput;
     private final FluidStackIngredient fluidInput;
     private final ChemicalStack output;
 
     /**
-     * @param itemInput Item input.
-     * @param fluidInput  Chemical input.
-     * @param output    Output.
+     * @param itemInput  Item input.
+     * @param fluidInput Fluid input.
+     * @param output     Output.
      */
     public AdsorptionRecipe(ItemStackIngredient itemInput, FluidStackIngredient fluidInput, ChemicalStack output) {
         super();
@@ -39,13 +37,13 @@ public abstract class AdsorptionRecipe extends MekanismRecipe<FluidRecipeInput> 
         this.output = output.copy();
     }
 
-    private ResourceLocation id;
+    private Identifier id;
 
-    public void setId(ResourceLocation id) {
+    public void setId(Identifier id) {
         this.id = id;
     }
 
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return id;
     }
 
@@ -57,7 +55,7 @@ public abstract class AdsorptionRecipe extends MekanismRecipe<FluidRecipeInput> 
     }
 
     /**
-     * Gets the input chemical ingredient.
+     * Gets the input fluid ingredient.
      */
     public FluidStackIngredient getFluidInput() {
         return fluidInput;
@@ -66,21 +64,32 @@ public abstract class AdsorptionRecipe extends MekanismRecipe<FluidRecipeInput> 
     /**
      * Gets a new output based on the given inputs.
      *
-     * @param inputItem Specific item input.
-     * @param inputGas  Specific chemical input.
-     * @return New output.
-     * @apiNote While Mekanism does not currently make use of the inputs, it is important to support it and pass the proper value in case any addons define input based
-     * outputs where things like NBT may be different.
-     * @implNote The passed in inputs should <strong>NOT</strong> be modified.
+     * @param inputItem  Specific item input.
+     * @param inputFluid Specific fluid input.
+     * @return Output template.
      */
-    @Contract(value = "_, _ -> new", pure = true)
-    public ChemicalStack getOutput(ItemStack inputItem, FluidStack inputGas) {
+    @Contract(pure = true)
+    public ChemicalStack getOutput(ItemStack inputItem, FluidStack inputFluid) {
+        return output.copy();
+    }
+
+    public ChemicalStack getOutputRaw() {
         return output.copy();
     }
 
     @Override
-    public boolean test(ItemStack itemStack, FluidStack fluidStack) {
-        return itemInput.test(itemStack) && fluidInput.test(fluidStack);
+    public boolean test(ItemStack itemStack, FluidStack otherStack) {
+        return itemInput.test(itemStack) && fluidInput.test(otherStack);
+    }
+
+    @Override
+    public boolean isIncomplete() {
+        return itemInput.hasNoMatchingInstances() || fluidInput.hasNoMatchingInstances();
+    }
+
+    @Override
+    public boolean matches(SingleItemFluidRecipeInput input, Level level) {
+        return !isIncomplete() && test(input.item(), input.fluid());
     }
 
     /**
@@ -93,14 +102,21 @@ public abstract class AdsorptionRecipe extends MekanismRecipe<FluidRecipeInput> 
     }
 
     @Override
-    public boolean isIncomplete() {
-        return itemInput.hasNoMatchingInstances() || fluidInput.hasNoMatchingInstances();
+    public boolean equals(Object o) {
+        if (o == this) {
+            return true;
+        } else if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        AdsorptionRecipe other = (AdsorptionRecipe) o;
+        return itemInput.equals(other.itemInput) && fluidInput.equals(other.fluidInput) && output.equals(other.output);
     }
 
-    public void write(RegistryFriendlyByteBuf buffer) {
-        ItemStackIngredient.STREAM_CODEC.encode(buffer, itemInput);
-        FluidStackIngredient.STREAM_CODEC.encode(buffer, fluidInput);
-        ChemicalStack.STREAM_CODEC.encode(buffer, output);
+    @Override
+    public int hashCode() {
+        int result = itemInput.hashCode();
+        result = 31 * result + fluidInput.hashCode();
+        result = 31 * result + output.hashCode();
+        return result;
     }
 }
-

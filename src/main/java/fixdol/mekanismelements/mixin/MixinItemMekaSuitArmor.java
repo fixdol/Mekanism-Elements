@@ -1,5 +1,7 @@
 package fixdol.mekanismelements.mixin;
 
+import mekanism.common.content.gear.IModuleContainerItem;
+import mekanism.api.Action;
 import mekanism.common.item.gear.ItemMekaSuitArmor;
 import mekanism.common.registries.MekanismChemicals;
 import mekanism.common.registries.MekanismModules;
@@ -11,7 +13,7 @@ import mekanism.api.gear.IModuleHelper;
 import mekanism.api.chemical.IChemicalHandler;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.common.content.gear.mekasuit.ModuleJetpackUnit;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.Entity;
@@ -35,20 +37,20 @@ public abstract class MixinItemMekaSuitArmor {
 
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void onInit(ArmorItem.Type armorType, Item.Properties properties, CallbackInfo ci) {
-        if (armorType == ArmorItem.Type.CHESTPLATE) {
+    private void onInit(ArmorType armorType, Item.Properties properties, CallbackInfo ci) {
+        if (armorType == ArmorType.CHESTPLATE) {
             this.chemicalTankSpecs.clear();
             this.chemicalTankSpecs.add(ChemicalTankSpec.createFillOnly(MekanismConfig.gear.mekaSuitJetpackTransferRate, stack -> {
                 IModule<ModuleJetpackUnit> module = IModuleHelper.INSTANCE.getModule(stack, MekanismModules.JETPACK_UNIT);
                 return module != null ? MekanismConfig.gear.mekaSuitJetpackMaxStorage.get() * module.getInstalledCount() : 0L;
-            }, chemical -> chemical.is(MekanismChemicals.HYDROGEN) || chemical.is(MSGases.AMMONIA), stack -> ((mekanism.common.content.gear.IModuleContainerItem)stack.getItem()).hasModule(stack, MekanismModules.JETPACK_UNIT)));
+            }, chemical -> chemical.is(MekanismChemicals.HYDROGEN) || chemical.is(MSGases.AMMONIA), stack -> ((IModuleContainerItem)stack.getItem()).hasModule(stack, MekanismModules.JETPACK_UNIT)));
         }
     }
 
     @Inject(method = "canUseJetpack", at = @At("HEAD"), cancellable = true)
     private void canUseJetpackWithAmmonia(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
         ItemMekaSuitArmor self = (ItemMekaSuitArmor) (Object) this;
-        if (self.getType() == ArmorItem.Type.CHESTPLATE) {
+        if (self.getType() == ArmorType.CHESTPLATE) {
             if (self.isModuleEnabled(stack, MekanismModules.JETPACK_UNIT)) {
                 IChemicalHandler chemicalHandler = Capabilities.CHEMICAL.getCapability(stack);
                 if (chemicalHandler != null) {
@@ -66,7 +68,7 @@ public abstract class MixinItemMekaSuitArmor {
 
     @Inject(method = "getJetpackThrust", at = @At("HEAD"), cancellable = true)
     private void getJetpackThrustAmmonia(ItemStack stack, CallbackInfoReturnable<Double> cir) {
-        IModule<ModuleJetpackUnit> module = ((mekanism.common.content.gear.IModuleContainerItem) (Object) this).getEnabledModule(stack, MekanismModules.JETPACK_UNIT);
+        IModule<ModuleJetpackUnit> module = ((IModuleContainerItem) (Object) this).getEnabledModule(stack, MekanismModules.JETPACK_UNIT);
         if (module != null) {
             IChemicalHandler chemicalHandler = Capabilities.CHEMICAL.getCapability(stack);
             if (chemicalHandler != null && chemicalHandler.getChemicalTanks() > 0) {
@@ -86,7 +88,7 @@ public abstract class MixinItemMekaSuitArmor {
 
     @Inject(method = "useJetpackFuel", at = @At("HEAD"), cancellable = true)
     private void useJetpackFuelAmmonia(ItemStack stack, CallbackInfo ci) {
-        IModule<ModuleJetpackUnit> module = ((mekanism.common.content.gear.IModuleContainerItem) (Object) this).getEnabledModule(stack, MekanismModules.JETPACK_UNIT);
+        IModule<ModuleJetpackUnit> module = ((IModuleContainerItem) (Object) this).getEnabledModule(stack, MekanismModules.JETPACK_UNIT);
         if (module != null) {
             IChemicalHandler chemicalHandler = Capabilities.CHEMICAL.getCapability(stack);
             if (chemicalHandler != null && chemicalHandler.getChemicalTanks() > 0) {
@@ -94,7 +96,7 @@ public abstract class MixinItemMekaSuitArmor {
                 if (stored.is(MSGases.AMMONIA)) {
                     int amount = Mth.ceil(module.getCustomInstance().getThrustMultiplier());
                     if (Math.random() < 0.2) {
-                        chemicalHandler.extractChemical(MSGases.AMMONIA.asStack(amount), mekanism.api.Action.EXECUTE);
+                        chemicalHandler.extractChemical(MSGases.AMMONIA.asStack(amount), Action.EXECUTE);
                     }
                     ci.cancel();
                 }

@@ -1,5 +1,8 @@
 package fixdol.mekanismelements.client.jei.machine;
 
+import net.minecraft.resources.Identifier;
+import fixdol.mekanismelements.common.registries.MSRecipeSerializers;
+import com.mojang.serialization.Codec;
 import fixdol.mekanismelements.api.recipes.AdsorptionRecipe;
 import fixdol.mekanismelements.common.registries.MSBlocks;
 import fixdol.mekanismelements.common.tile.machine.TileEntityAdsorptionSeparator;
@@ -75,12 +78,12 @@ public class AdsorptionSeparatorRecipeCategory extends BaseRecipeCategory<Adsorp
     }
 
     @Override
-    public com.mojang.serialization.Codec<AdsorptionRecipe> getCodec(ICodecHelper codecHelper, IRecipeManager recipeManager) {
-        return fixdol.mekanismelements.common.registries.MSRecipeSerializers.ADSORPTION_SEPARATOR.get().codec().codec();
+    public Codec<AdsorptionRecipe> getCodec(ICodecHelper codecHelper, IRecipeManager recipeManager) {
+        return MSRecipeSerializers.ADSORPTION_SEPARATOR.get().codec().codec();
     }
 
     @Override
-    public net.minecraft.resources.ResourceLocation getRegistryName(AdsorptionRecipe recipe) {
+    public Identifier getRegistryName(AdsorptionRecipe recipe) {
         return recipe.getId();
     }
 

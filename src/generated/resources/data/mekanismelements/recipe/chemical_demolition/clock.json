@@ -13,7 +13,6 @@
     "id": "minecraft:gold_ingot"
   },
   "secondary_output": {
-    "count": 1,
     "id": "minecraft:redstone"
   }
 }

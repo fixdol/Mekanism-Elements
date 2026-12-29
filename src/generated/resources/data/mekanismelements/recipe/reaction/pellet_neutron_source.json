@@ -14,7 +14,6 @@
     "tag": "c:dusts/steel"
   },
   "item_output": {
-    "count": 1,
     "id": "mekanismelements:pellet_neutron_source"
   }
 }

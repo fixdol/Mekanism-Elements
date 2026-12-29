@@ -1,5 +1,6 @@
 package fixdol.mekanismelements.common.recipe.lookup;
 
+import mekanism.api.chemical.Chemical;
 import fixdol.mekanismelements.common.recipe.lookup.cache.MSInputRecipeCache;
 import fixdol.mekanismelements.common.recipe.lookup.cache.MSSingleInputRecipeCache;
 import mekanism.api.chemical.ChemicalStack;
@@ -63,7 +64,7 @@ public interface IMSSingleRecipeLookupHandler <INPUT, RECIPE extends MekanismRec
         /**
          * Helper wrapper to convert a chemical to a chemical stack and pass it to {@link #containsRecipe(Object)} to make validity predicates easier and cleaner.
          */
-        default boolean containsRecipe(mekanism.api.chemical.Chemical input) {
+        default boolean containsRecipe(Chemical input) {
             return containsRecipe(new ChemicalStack(input, 1));
         }
     }

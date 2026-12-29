@@ -1,6 +1,12 @@
 # ⚡ Mekanism: Elements — Changelog
 
-## 🚀 [3.0.30-1.21.1] 10/12/2026 19:12
+## 🚀 [3.0.31-26.2] 29/12/2026
+
+### Changes
+- Ported to Minecraft 26.2 (NeoForge 26.2.0.95, Modern Mekanism 10.8.8).
+- Patchouli is now optional: it has no 26.2 release yet, so the guide book, its recipe and its creative tab entry only appear when it is installed.
+
+## 🚀 [3.0.30-26.1.2] 10/12/2026 19:12
 
 ### Additions
 - Seawater Pump: new config (`MekanismElements-General.toml`) to blacklist or whitelist biomes and dimensions, for example to let it work in rivers or in a dimension without oceans.
@@ -17,9 +23,76 @@
 - The Ammonia recipe accepts any nitrogen from the `c:nitrogen` chemical tag.
 
 ### Lineas de codigo cambiadas
-+221 −37
++207 −25
 
-## 🚀 [3.0.19-1.21.1]
+## 🚀 [3.0.23-26.1.2] 07/12/2026 16:12
+
+### Additions
+-
+
+### Fixes
+- Modern Mekanism: Generators is now listed as a required dependency.
+
+### Changes
+- Now requires Modern Mekanism 10.8.2 or newer.
+
+### Lineas de codigo cambiadas
++4 −3
+
+## 🚀 [3.0.22-26.1.2] 06/12/2026 17:52
+
+### Additions
+-
+
+### Fixes
+-
+
+### Changes
+- Built for Modern Mekanism 10.8.1.
+
+### Lineas de codigo cambiadas
++71 −82
+
+## 🚀 [3.0.21-26.1.2] 04/12/2026 17:44
+
+### Additions
+- Air Compressor and Seawater Pump now update their comparator output.
+
+### Fixes
+- Opening the creative inventory no longer crashes when Patchouli is missing, because Patchouli is now required.
+
+### Changes
+- Now built for the Modern Mekanism 26.1.2 port instead of Mekanism: Version Locked.
+- Requires NeoForge 26.1.2.130 or newer.
+- Patchouli is now required.
+- The minimum JEI version is now 29.54.0.123.
+
+### Lineas de codigo cambiadas
++2472 −2150
+
+🚀 [3.0.20]
+
+Additions & Changes
+1) Dependencies
+
+The minimum JEI version is now 29.47.0.111.
+
+🚀 [3.0.19]
+
+Additions & Changes
+1) Minecraft 26.1.2 port
+
+Mekanism: Elements now runs on Minecraft 26.1.2 with NeoForge 26.1.2.99 or newer and Java 25.
+It requires Mekanism: Version Locked and Mekanism: Generators Version Locked (Mekanism 10.8.0).
+JEI shows all six machines. The REI integration is ported too, but it has not been tested in game. EMI is not supported because it has no 26.1.2 build.
+The Patchouli guide works with the Patchouli 26.1 beta. It is optional.
+2) Internal
+
+The recipes, mixins and data generators were rewritten for the Mekanism 10.8.0 API. The recipes, loot tables, tags, data maps, item models and block states were regenerated for 26.1.2.
+The Chemical Infuser tank mixin and the player tick mixin were removed: the first one is now done by Mekanism itself and the second one did nothing.
+The Infinity Ore Reprocessor now drops itself when broken.
+
+🚀 [3.0.19 · 1.21.1]
 
 Additions & Changes
 1) EMI and REI support
@@ -39,7 +112,7 @@ Opening a Mekanism: Elements recipe category in JEI while EMI was installed brok
 
 The text of the Air Compressor and the Seawater Pump was cut off at both sides in the recipe viewer. It is now wrapped to the width of the screen.
 
-## 🚀 [3.0.18-1.21.1]
+🚀 [3.0.18]
 
 Bug Fixes
 1) Missing recipes and data
@@ -52,11 +125,11 @@ Additions & Changes
 
 Updated JEI to 19.57.0.451.
 
-## 🚀 [3.0.17-1.21.1]
+🚀 [3.0.17]
 
 Required patchouli 1.21.1-93-NEOFORGE or newer
 
-## 🚀 [3.0.16-1.21.1]
+🚀 [3.0.16]
 
 Additions & Changes
 1) Guide Book
@@ -72,7 +145,7 @@ Translated into all eight languages the mod supports.
 Updated to NeoForge 21.1.240.
 Migrated the build from NeoGradle to ModDevGradle 2.0.146.
 
-## 🚀 [3.0.15-1.21.1]
+🚀 [3.0.15]
 
 Additions & Changes
 1) Chemical Demolition Machine
@@ -97,7 +170,7 @@ The ChemLib recipes are now guarded by a neoforge:mod_loaded condition so they n
 Aqua High-Quality Concrete Slab used minecraft:block/slab as its top model parent instead of minecraft:block/slab_top, so the top slab rendered in the bottom half.
 White High-Quality Concrete Stairs pointed at the plain (gray) stairs model in the facing=south, shape=outer_right variant.
 
-## 🚀 [3.0.14-1.21.1]
+🚀 [3.0.14]
 
 Bug Fixes
 1) Chemical Demolition Machine
@@ -105,7 +178,7 @@ Bug Fixes
 The second output slot was never registered in the item side configuration, so pipes, Logistical Sorters and auto-eject could only ever pull from the first one and the second output had to be taken out by hand.
 Both output slots are now part of the OUTPUT and INPUT_OUTPUT side configuration, so automation can extract both results.
 
-## 🚀 [3.0.13-1.21.1]
+🚀 [3.0.13]
 
 Additions & Changes
 1) Infinity Ore Reprocessing
@@ -113,7 +186,7 @@ Additions & Changes
 Added the crafting recipe for the machine. It had none, so it could not be obtained in survival.
 Crafted from Atomic Alloy, an Ultimate Control Circuit, two Seawater Pumps, an Adsorption Separator and an Ultimate Chemical Tank.
 
-## 🚀 [3.0.12-1.21.1]
+🚀 [3.0.12]
 
 Additions & Changes
 1) Localization
@@ -123,7 +196,7 @@ Added pre-reform Russian (rpr).
 
 Translator: M998__
 
-## 🚀 [3.0.11-1.21.1]
+🚀 [3.0.11]
 
 Additions & Changes
 1) Infinite Ores

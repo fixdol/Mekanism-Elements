@@ -1,5 +1,9 @@
 package fixdol.mekanismelements.common.tile.machine;
 
+import mekanism.common.tile.component.config.slot.InventorySlotInfo;
+import mekanism.common.tile.component.config.DataType;
+import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
+import mekanism.api.RelativeSide;
 import mekanism.common.tile.component.config.ConfigInfo;
 import fixdol.mekanismelements.api.recipes.ChemicalDemolitionRecipe;
 import fixdol.mekanismelements.api.recipes.cache.ChemicalDemolitionCachedRecipe;
@@ -37,7 +41,7 @@ import mekanism.common.capabilities.holder.slot.InventorySlotHelper;
 import mekanism.common.integration.computer.SpecialComputerMethodWrapper;
 import mekanism.common.integration.computer.annotation.ComputerMethod;
 import mekanism.common.integration.computer.annotation.WrappingComputerMethod;
-import mekanism.common.integration.computer.computercraft.ComputerConstants;
+import mekanism.common.util.ComputerConstants;
 import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.inventory.slot.EnergyInventorySlot;
 import mekanism.common.inventory.slot.InputInventorySlot;
@@ -102,29 +106,29 @@ public class TileEntityChemicalDemolitionMachine extends MSTileEntityProgressMac
         // Config is created from block attributes in parent constructor
         ConfigInfo itemConfig = getConfig().setupItemIOConfig(List.of(inputSlot), List.of(firstOutputSlot, secondOutputSlot), energySlot, false);
         if (itemConfig != null) {
-            itemConfig.addSlotInfo(mekanism.common.tile.component.config.DataType.EXTRA,
-                  new mekanism.common.tile.component.config.slot.InventorySlotInfo(true, true, chemicalInputSlot));
+            itemConfig.addSlotInfo(DataType.EXTRA,
+                  new InventorySlotInfo(true, true, chemicalInputSlot));
         }
         
         // Chemical Input Config - LEFT/BACK sides
         ConfigInfo chemicalConfig = getConfig().setupInputConfig(TransmissionType.CHEMICAL, injectTank);
         if (chemicalConfig != null) {
-            chemicalConfig.setDataType(mekanism.common.tile.component.config.DataType.INPUT, mekanism.api.RelativeSide.LEFT);
-            chemicalConfig.setDataType(mekanism.common.tile.component.config.DataType.INPUT, mekanism.api.RelativeSide.BACK);
+            chemicalConfig.setDataType(DataType.INPUT, RelativeSide.LEFT);
+            chemicalConfig.setDataType(DataType.INPUT, RelativeSide.BACK);
             chemicalConfig.setEjecting(true);
         }
         
         // Energy Config - all sides accept
         ConfigInfo energyConfig = getConfig().setupInputConfig(TransmissionType.ENERGY, energyContainer);
         if (energyConfig != null) {
-            for (mekanism.api.RelativeSide side : mekanism.api.RelativeSide.values()) {
-                energyConfig.setDataType(mekanism.common.tile.component.config.DataType.INPUT, side);
+            for (RelativeSide side : RelativeSide.values()) {
+                energyConfig.setDataType(DataType.INPUT, side);
             }
         }
 
         ejectorComponent = new TileComponentEjector(this);
         ejectorComponent.setOutputData(getConfig(), TransmissionType.ITEM, TransmissionType.CHEMICAL)
-                .setCanTankEject(tank -> tank != injectTank);
+                .setCanChemicalTankEject((type, tank) -> tank != injectTank);
 
         itemInputHandler = InputHelper.getInputHandler(inputSlot, CachedRecipe.OperationTracker.RecipeError.NOT_ENOUGH_INPUT);
         chemicalInputHandler = InputHelper.getInputHandler(injectTank, CachedRecipe.OperationTracker.RecipeError.NOT_ENOUGH_SECONDARY_INPUT);
@@ -233,7 +237,7 @@ public class TileEntityChemicalDemolitionMachine extends MSTileEntityProgressMac
     }
 
     @Override
-    public void onCachedRecipeChanged(@Nullable mekanism.api.recipes.cache.CachedRecipe<ChemicalDemolitionRecipe> cachedRecipe, int cacheIndex) {
+    public void onCachedRecipeChanged(@Nullable CachedRecipe<ChemicalDemolitionRecipe> cachedRecipe, int cacheIndex) {
         clearRecipeErrors(cacheIndex);
     }
 
@@ -247,7 +251,7 @@ public class TileEntityChemicalDemolitionMachine extends MSTileEntityProgressMac
     }
 
     @Override
-    public mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType<ChemicalDemolitionRecipe> recipeViewerType() {
+    public IRecipeViewerRecipeType<ChemicalDemolitionRecipe> recipeViewerType() {
         return MSJEIRecipeType.CHEMICAL_DEMOLITION_MACHINE;
     }
 }

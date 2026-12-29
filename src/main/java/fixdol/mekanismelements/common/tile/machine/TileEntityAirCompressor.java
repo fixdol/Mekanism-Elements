@@ -1,5 +1,8 @@
 package fixdol.mekanismelements.common.tile.machine;
 
+import net.minecraft.server.level.ServerLevel;
+import mekanism.common.util.EnumUtils;
+import mekanism.common.attachments.containers.ContainerType;
 import fixdol.mekanismelements.common.registries.MSBlocks;
 import fixdol.mekanismelements.common.registries.MSGases;
 import mekanism.api.Action;
@@ -38,8 +41,8 @@ import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.UpgradeUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -82,15 +85,15 @@ public class TileEntityAirCompressor extends TileEntityConfigurableMachine {
         // Chemical Output Config - TOP/RIGHT/FRONT sides
         ConfigInfo chemicalConfig = getConfig().setupOutputConfig(TransmissionType.CHEMICAL , chemicalTank);
         if (chemicalConfig != null) {
-            chemicalConfig.setDataType(DataType.OUTPUT, mekanism.api.RelativeSide.TOP);
-            chemicalConfig.setDataType(DataType.OUTPUT, mekanism.api.RelativeSide.RIGHT);
-            chemicalConfig.setDataType(DataType.OUTPUT, mekanism.api.RelativeSide.FRONT);
+            chemicalConfig.setDataType(DataType.OUTPUT, RelativeSide.TOP);
+            chemicalConfig.setDataType(DataType.OUTPUT, RelativeSide.RIGHT);
+            chemicalConfig.setDataType(DataType.OUTPUT, RelativeSide.FRONT);
         }
         
         // Energy Config - all sides accept input by default
         ConfigInfo energyConfig = getConfig().setupInputConfig(TransmissionType.ENERGY , energyContainer);
         if (energyConfig != null) {
-            for (mekanism.api.RelativeSide side : mekanism.common.util.EnumUtils.SIDES) {
+            for (RelativeSide side : EnumUtils.SIDES) {
                 energyConfig.setDataType(DataType.INPUT, side);
             }
         }
@@ -152,7 +155,7 @@ public class TileEntityAirCompressor extends TileEntityConfigurableMachine {
 
         boolean isGeneratingCompressedAir = false;
 
-        Direction frontDirection = mekanism.api.RelativeSide.FRONT.getDirection(getDirection());
+        Direction frontDirection = RelativeSide.FRONT.getDirection(getDirection());
         BlockPos frontPos = getBlockPos().relative(frontDirection);
         boolean isBlocked = !level.isEmptyBlock(frontPos);
 
@@ -178,8 +181,8 @@ public class TileEntityAirCompressor extends TileEntityConfigurableMachine {
 
         if (!chemicalTank.isEmpty()) {
             long emitRate = 256L * (1 + upgradeComponent.getUpgrades(Upgrade.SPEED));
-            if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-                BlockCapabilityCache<IChemicalHandler, net.minecraft.core.Direction> cache = 
+            if (level instanceof ServerLevel serverLevel) {
+                BlockCapabilityCache<IChemicalHandler, Direction> cache = 
                     Capabilities.CHEMICAL.createCache(serverLevel, getBlockPos().relative(Direction.UP), Direction.DOWN);
                 ChemicalUtil.emit(Collections.singletonList(cache), chemicalTank, emitRate);
             }
@@ -190,15 +193,15 @@ public class TileEntityAirCompressor extends TileEntityConfigurableMachine {
     }
 
     @Override
-    public void saveAdditional(@Nonnull CompoundTag nbtTags, @Nonnull HolderLookup.Provider provider) {
-        super.saveAdditional(nbtTags, provider);
+    public void saveAdditional(ValueOutput nbtTags) {
+        super.saveAdditional(nbtTags);
         nbtTags.putInt("progress", operatingTicks);
     }
 
     @Override
-    public void loadAdditional(@Nonnull CompoundTag nbt, @Nonnull HolderLookup.Provider provider) {
-        super.loadAdditional(nbt, provider);
-        operatingTicks = nbt.getInt("progress");
+    public void loadAdditional(ValueInput nbt) {
+        super.loadAdditional(nbt);
+        operatingTicks = nbt.getIntOr("progress", 0);
     }
 
     public InteractionResult onSneakRightClick(Player player) {
@@ -221,14 +224,17 @@ public class TileEntityAirCompressor extends TileEntityConfigurableMachine {
         }
     }
 
+    @Override
     public int getRedstoneLevel() {
         return MekanismUtils.redstoneLevelFromContents(chemicalTank.getStored(), chemicalTank.getCapacity());
     }
 
-    protected boolean makesComparatorDirty(@Nullable TransmissionType type) {
-        return type == TransmissionType.CHEMICAL;
+    @Override
+    protected boolean makesComparatorDirty(ContainerType<?, ?, ?> type) {
+        return type == ContainerType.CHEMICAL;
     }
 
+    @Override
     public List<Component> getInfo(Upgrade upgrade) {
         return UpgradeUtils.getMultScaledInfo(this, upgrade);
     }

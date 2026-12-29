@@ -16,7 +16,7 @@ import java.util.function.Predicate;
 @NothingNullByDefault
 public class MSInputInventorySlot extends MSBasicInventorySlot {
     private static final Predicate<@NotNull ItemStack> alwaysTrue = stack -> true;
-    private static final java.util.function.BiPredicate<@NotNull ItemStack, @NotNull AutomationType> notExternal = (stack, automationType) -> automationType != AutomationType.EXTERNAL;
+    private static final BiPredicate<@NotNull ItemStack, @NotNull AutomationType> notExternal = (stack, automationType) -> automationType != AutomationType.EXTERNAL;
 
     public static MSInputInventorySlot at(@Nullable IContentsListener listener, int x, int y) {
         return at(alwaysTrue, listener, x, y);

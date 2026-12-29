@@ -9,7 +9,6 @@
     "item": "mekanismelements:syringe"
   },
   "output": {
-    "count": 1,
     "id": "mekanismelements:syringe_anesthetic"
   },
   "per_tick_usage": false
