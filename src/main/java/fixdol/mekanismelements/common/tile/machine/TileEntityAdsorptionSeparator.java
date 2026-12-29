@@ -124,7 +124,7 @@ public class TileEntityAdsorptionSeparator extends MSTileEntityProgressMachine<A
 
             ejectorComponent = new TileComponentEjector(this);
             ejectorComponent.setOutputData(getConfig(), TransmissionType.ITEM, TransmissionType.FLUID, TransmissionType.CHEMICAL)
-                    .setCanTankEject(tank -> tank != inputTank);
+                    .setCanFluidTankEject((type, tank) -> tank != inputTank);
 
             itemInputHandler = InputHelper.getInputHandler(inputSlot, CachedRecipe.OperationTracker.RecipeError.NOT_ENOUGH_INPUT);
             fluidInputHandler = InputHelper.getInputHandler(inputTank, CachedRecipe.OperationTracker.RecipeError.NOT_ENOUGH_SECONDARY_INPUT);

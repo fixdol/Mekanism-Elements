@@ -1,5 +1,10 @@
 # ⚡ Mekanism: Elements — Changelog
 
+## 🚀 [3.0.31-1.21.1] 29/12/2026
+
+### Changes
+- This build runs on Modern Mekanism 10.8.8 (and its Generators module) for Minecraft 1.21.1 instead of official Mekanism, and needs NeoForge 21.1.262 or newer.
+
 ## 🚀 [3.0.30-1.21.1] 10/12/2026 19:12
 
 ### Additions
