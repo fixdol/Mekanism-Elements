@@ -14,7 +14,7 @@ tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
-version =minecraft_version + "-" + mod_version + "-" + tag_lanzador
+version =mekname + "-" + minecraft_version + "-" + mod_version + "-" + tag_lanzador
 group = mod_group_id
 
 base {
@@ -102,7 +102,10 @@ repositories {
     maven {
         name = "Jared's maven"
         url = 'https://maven.blamejared.com/'
-        content { includeGroup 'mezz.jei' }
+        content {
+            includeGroup 'mezz.jei'
+            includeGroup 'net.mezzdev.config'
+        }
     }
     // REI
     maven {

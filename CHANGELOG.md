@@ -1,5 +1,12 @@
 # ⚡ Mekanism: Elements — Changelog
 
+## 🚀 [3.0.32-26.1.2] 29/12/2026
+
+### Fixes
+- Machines no longer lose their data when broken or dismantled with the Configurator: upgrades, energy, chemicals, fluids, items, owner and security, side configuration, redstone control and custom name are kept on the dropped item and restored when placed again, like Mekanism machines.
+- The Infinity Ore Reprocessor can now be mined with a pickaxe; it was missing from the mineable and tool tier tags, so breaking it dropped nothing.
+- Machines need an iron pickaxe or better to be mined (diamond is no longer needed).
+
 ## 🚀 [3.0.30-26.1.2] 10/12/2026 19:12
 
 ### Additions
