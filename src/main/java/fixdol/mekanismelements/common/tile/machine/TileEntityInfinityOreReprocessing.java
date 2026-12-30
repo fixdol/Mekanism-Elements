@@ -1,5 +1,8 @@
 package fixdol.mekanismelements.common.tile.machine;
 
+import fixdol.mekanismelements.common.tile.MSSideConfigHelper;
+import mekanism.common.registries.MekanismDataComponents;
+import net.minecraft.core.component.DataComponentGetter;
 import fixdol.mekanismelements.common.capabilities.MSMachineEnergyContainer;
 import fixdol.mekanismelements.common.registries.MSBlocks;
 import java.util.List;
@@ -170,5 +173,11 @@ public class TileEntityInfinityOreReprocessing extends TileEntityProgressMachine
     @Override
     public RecipeContainers getRecipeContainers(int cacheIndex) {
         return recipeContainers;
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter input) {
+        MSSideConfigHelper.clearStoredSides(getConfig(), input.get(MekanismDataComponents.SIDE_CONFIG));
+        super.applyImplicitComponents(input);
     }
 }

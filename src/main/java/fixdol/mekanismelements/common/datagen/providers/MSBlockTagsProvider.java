@@ -20,6 +20,7 @@ public class MSBlockTagsProvider extends BlockTagsProvider {
     protected void addTags(HolderLookup.Provider provider) {
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(MSBlocks.ADSORPTION_SEPARATOR.get().builtInRegistryHolder().key())
+                .add(MSBlocks.INFINITY_ORE_REPROCESSING.get().builtInRegistryHolder().key())
                 .add(MSBlocks.AIR_COMPRESSOR.get().builtInRegistryHolder().key())
                 .add(MSBlocks.RADIATION_IRRADIATOR.get().builtInRegistryHolder().key())
                 .add(MSBlocks.CHEMICAL_DEMOLITION_MACHINE.get().builtInRegistryHolder().key())
@@ -84,6 +85,7 @@ public class MSBlockTagsProvider extends BlockTagsProvider {
      
         tag(BlockTags.NEEDS_IRON_TOOL)
                 .add(MSBlocks.ADSORPTION_SEPARATOR.get().builtInRegistryHolder().key())
+                .add(MSBlocks.INFINITY_ORE_REPROCESSING.get().builtInRegistryHolder().key())
                 .add(MSBlocks.AIR_COMPRESSOR.get().builtInRegistryHolder().key())
                 .add(MSBlocks.RADIATION_IRRADIATOR.get().builtInRegistryHolder().key())
                 .add(MSBlocks.CHEMICAL_DEMOLITION_MACHINE.get().builtInRegistryHolder().key())
@@ -147,11 +149,5 @@ public class MSBlockTagsProvider extends BlockTagsProvider {
                 .add(MSBlocks.PINK_HIGH_QUALITY_CONCRETE_SLABS.get().builtInRegistryHolder().key());
 
 
-        tag(BlockTags.NEEDS_DIAMOND_TOOL)
-                .add(MSBlocks.ADSORPTION_SEPARATOR.get().builtInRegistryHolder().key())
-                .add(MSBlocks.AIR_COMPRESSOR.get().builtInRegistryHolder().key())
-                .add(MSBlocks.RADIATION_IRRADIATOR.get().builtInRegistryHolder().key())
-                .add(MSBlocks.SEAWATER_PUMP.get().builtInRegistryHolder().key())
-                .add(MSBlocks.CHEMICAL_DEMOLITION_MACHINE.get().builtInRegistryHolder().key());
     }
 }

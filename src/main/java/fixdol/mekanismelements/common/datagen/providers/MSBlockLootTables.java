@@ -1,5 +1,14 @@
 package fixdol.mekanismelements.common.datagen.providers;
 
+import mekanism.common.component.containers.type.ContainerType;
+import mekanism.common.registries.MekanismDataComponents;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
+import net.minecraft.world.level.storage.loot.functions.CopyNameFunction;
+import mekanism.common.component.containers.type.IContainerType;
+import net.minecraft.world.level.storage.loot.LootContext.BlockEntityTarget;
 import fixdol.mekanismelements.common.registries.MSBlocks;
 import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.data.loot.BlockLootSubProvider;
@@ -15,14 +24,36 @@ public class MSBlockLootTables extends BlockLootSubProvider {
         super(Set.of(), FeatureFlags.REGISTRY.allFlags(), context);
     }
 
-    @Override
-    protected void generate() {
-        dropSelf(MSBlocks.ADSORPTION_SEPARATOR.get());
-        dropSelf(MSBlocks.AIR_COMPRESSOR.get());
-        dropSelf(MSBlocks.RADIATION_IRRADIATOR.get());
-        dropSelf(MSBlocks.SEAWATER_PUMP.get());
-        dropSelf(MSBlocks.CHEMICAL_DEMOLITION_MACHINE.get());
-        dropSelf(MSBlocks.INFINITY_ORE_REPROCESSING.get());
+/**
+ * Same data Mekanism keeps on its own machines. Every machine has an inventory, so like Mekanism there is no explosion condition.
+ */
+private void dropMachine(Block block, IContainerType<?, ?>... containers) {
+    CopyComponentsFunction.Builder components = CopyComponentsFunction.copyComponentsFromBlockEntity(BlockEntityTarget.BLOCK_ENTITY.contextParam())
+          .include(MekanismDataComponents.EJECTOR.get())
+          .include(MekanismDataComponents.OWNER.get())
+          .include(MekanismDataComponents.REDSTONE_CONTROL.get())
+          .include(MekanismDataComponents.SECURITY.get())
+          .include(MekanismDataComponents.SIDE_CONFIG.get())
+          .include(MekanismDataComponents.UPGRADES.get())
+          .include(ContainerType.ENERGY.getComponentType().get())
+          .include(ContainerType.ITEM.getComponentType().get());
+    for (IContainerType<?, ?> container : containers) {
+        components.include(container.getComponentType().get());
+    }
+    add(block, LootTable.lootTable().withPool(LootPool.lootPool()
+          .add(LootItem.lootTableItem(block)
+                .apply(CopyNameFunction.copyName(BlockEntityTarget.BLOCK_ENTITY))
+                .apply(components))));
+}
+
+@Override
+protected void generate() {
+        dropMachine(MSBlocks.ADSORPTION_SEPARATOR.get(), ContainerType.CHEMICAL, ContainerType.FLUID);
+        dropMachine(MSBlocks.AIR_COMPRESSOR.get(), ContainerType.CHEMICAL);
+        dropMachine(MSBlocks.RADIATION_IRRADIATOR.get(), ContainerType.CHEMICAL);
+        dropMachine(MSBlocks.SEAWATER_PUMP.get(), ContainerType.FLUID);
+        dropMachine(MSBlocks.CHEMICAL_DEMOLITION_MACHINE.get(), ContainerType.CHEMICAL);
+        dropMachine(MSBlocks.INFINITY_ORE_REPROCESSING.get(), ContainerType.CHEMICAL);
 
         dropSelf(MSBlocks.HIGH_QUALITY_CONCRETE.get());
         dropSelf(MSBlocks.AQUA_HIGH_QUALITY_CONCRETE.get());
