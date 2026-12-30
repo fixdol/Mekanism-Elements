@@ -1,5 +1,9 @@
 package fixdol.mekanismelements.common.tile.machine;
 
+import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jetbrains.annotations.NotNull;
+import fixdol.mekanismelements.common.tile.MSSideConfigHelper;
+import mekanism.common.registries.MekanismDataComponents;
 import fixdol.mekanismelements.common.registries.MSBlocks;
 import fixdol.mekanismelements.common.registries.MSGases;
 import mekanism.api.Action;
@@ -235,6 +239,13 @@ public class TileEntityAirCompressor extends TileEntityConfigurableMachine {
 
     public MachineEnergyContainer<TileEntityAirCompressor> getEnergyContainer() {
         return energyContainer;
+    }
+
+    @Override
+    protected void applyImplicitComponents(@NotNull BlockEntity.DataComponentInput input) {
+        MSSideConfigHelper.clearStoredSides(getConfig(), input.get(MekanismDataComponents.SIDE_CONFIG));
+        super.applyImplicitComponents(input);
+        invalidateCapabilities();
     }
 }
 

@@ -24,6 +24,7 @@ public class MSBlockTagsProvider extends BlockTagsProvider {
                 .add(MSBlocks.RADIATION_IRRADIATOR.get())
                 .add(MSBlocks.CHEMICAL_DEMOLITION_MACHINE.get())
                 .add(MSBlocks.SEAWATER_PUMP.get())
+                .add(MSBlocks.INFINITY_ORE_REPROCESSING.get())
                 .add(MSBlocks.HIGH_QUALITY_CONCRETE.get())
                 .add(MSBlocks.AQUA_HIGH_QUALITY_CONCRETE.get())
                 .add(MSBlocks.BLACK_HIGH_QUALITY_CONCRETE.get())
@@ -88,6 +89,7 @@ public class MSBlockTagsProvider extends BlockTagsProvider {
                 .add(MSBlocks.RADIATION_IRRADIATOR.get())
                 .add(MSBlocks.CHEMICAL_DEMOLITION_MACHINE.get())
                 .add(MSBlocks.SEAWATER_PUMP.get())
+                .add(MSBlocks.INFINITY_ORE_REPROCESSING.get())
                 .add(MSBlocks.HIGH_QUALITY_CONCRETE.get())
                 .add(MSBlocks.AQUA_HIGH_QUALITY_CONCRETE.get())
                 .add(MSBlocks.BLACK_HIGH_QUALITY_CONCRETE.get())
@@ -147,11 +149,5 @@ public class MSBlockTagsProvider extends BlockTagsProvider {
                 .add(MSBlocks.PINK_HIGH_QUALITY_CONCRETE_SLABS.get());
 
 
-        tag(BlockTags.NEEDS_DIAMOND_TOOL)
-                .add(MSBlocks.ADSORPTION_SEPARATOR.get())
-                .add(MSBlocks.AIR_COMPRESSOR.get())
-                .add(MSBlocks.RADIATION_IRRADIATOR.get())
-                .add(MSBlocks.SEAWATER_PUMP.get())
-                .add(MSBlocks.CHEMICAL_DEMOLITION_MACHINE.get());
     }
 }
