@@ -1,5 +1,12 @@
 # ⚡ Mekanism: Elements — Changelog
 
+## 🚀 [3.0.32-1.20.1] 29/12/2026
+
+### Fixes
+- The Infinity Ore Reprocessor now drops itself when broken or dismantled with a Configurator, instead of disappearing.
+- All machines now keep their upgrades, energy, chemicals, fluids, items, custom name, owner and security, side configuration and redstone control when picked up and placed again, like Mekanism machines.
+- Machines need an iron pickaxe or better to be mined.
+
 ## 🚀 [3.0.31-1.20.1] 29/12/2026
 
 ### Changes

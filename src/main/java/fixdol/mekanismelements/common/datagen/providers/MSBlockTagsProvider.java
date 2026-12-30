@@ -26,6 +26,7 @@ public class MSBlockTagsProvider extends BlockTagsProvider {
                 .add(MSBlocks.RADIATION_IRRADIATOR.getBlock())
                 .add(MSBlocks.CHEMICAL_DEMOLITION_MACHINE.getBlock())
                 .add(MSBlocks.SEAWATER_PUMP.getBlock())
+                .add(MSBlocks.INFINITY_ORE_REPROCESSING.getBlock())
                 .add(MSBlocks.HIGH_QUALITY_CONCRETE.getBlock())
                 .add(MSBlocks.AQUA_HIGH_QUALITY_CONCRETE.getBlock())
                 .add(MSBlocks.BLACK_HIGH_QUALITY_CONCRETE.getBlock())
@@ -83,13 +84,15 @@ public class MSBlockTagsProvider extends BlockTagsProvider {
                 .add(MSBlocks.WHITE_HIGH_QUALITY_CONCRETE_SLABS.getBlock())
                 .add(MSBlocks.BROWN_HIGH_QUALITY_CONCRETE_SLABS.getBlock())
                 .add(MSBlocks.PINK_HIGH_QUALITY_CONCRETE_SLABS.getBlock());
-     
+
+        //Machines need an iron pickaxe or better
         tag(BlockTags.NEEDS_IRON_TOOL)
                 .add(MSBlocks.ADSORPTION_SEPARATOR.getBlock())
                 .add(MSBlocks.AIR_COMPRESSOR.getBlock())
                 .add(MSBlocks.RADIATION_IRRADIATOR.getBlock())
                 .add(MSBlocks.CHEMICAL_DEMOLITION_MACHINE.getBlock())
                 .add(MSBlocks.SEAWATER_PUMP.getBlock())
+                .add(MSBlocks.INFINITY_ORE_REPROCESSING.getBlock())
                 .add(MSBlocks.HIGH_QUALITY_CONCRETE.getBlock())
                 .add(MSBlocks.AQUA_HIGH_QUALITY_CONCRETE.getBlock())
                 .add(MSBlocks.BLACK_HIGH_QUALITY_CONCRETE.getBlock())
@@ -147,13 +150,5 @@ public class MSBlockTagsProvider extends BlockTagsProvider {
                 .add(MSBlocks.WHITE_HIGH_QUALITY_CONCRETE_SLABS.getBlock())
                 .add(MSBlocks.BROWN_HIGH_QUALITY_CONCRETE_SLABS.getBlock())
                 .add(MSBlocks.PINK_HIGH_QUALITY_CONCRETE_SLABS.getBlock());
-
-
-        tag(BlockTags.NEEDS_DIAMOND_TOOL)
-                .add(MSBlocks.ADSORPTION_SEPARATOR.getBlock())
-                .add(MSBlocks.AIR_COMPRESSOR.getBlock())
-                .add(MSBlocks.RADIATION_IRRADIATOR.getBlock())
-                .add(MSBlocks.SEAWATER_PUMP.getBlock())
-                .add(MSBlocks.CHEMICAL_DEMOLITION_MACHINE.getBlock());
     }
 }

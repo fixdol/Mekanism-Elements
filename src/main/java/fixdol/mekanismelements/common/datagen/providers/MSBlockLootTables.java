@@ -8,6 +8,14 @@ import java.util.Set;
 
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
+import mekanism.api.NBTConstants;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.CopyNameFunction;
+import net.minecraft.world.level.storage.loot.functions.CopyNbtFunction;
+import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 
 public class MSBlockLootTables extends BlockLootSubProvider {
@@ -18,11 +26,13 @@ public class MSBlockLootTables extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
-        dropSelf(MSBlocks.ADSORPTION_SEPARATOR.getBlock());
-        dropSelf(MSBlocks.AIR_COMPRESSOR.getBlock());
-        dropSelf(MSBlocks.RADIATION_IRRADIATOR.getBlock());
-        dropSelf(MSBlocks.SEAWATER_PUMP.getBlock());
-        dropSelf(MSBlocks.CHEMICAL_DEMOLITION_MACHINE.getBlock());
+        dropMachine(MSBlocks.ADSORPTION_SEPARATOR.getBlock(), NBTConstants.ENERGY_CONTAINERS, NBTConstants.FLUID_TANKS,
+              NBTConstants.GAS_TANKS, NBTConstants.INFUSION_TANKS, NBTConstants.PIGMENT_TANKS, NBTConstants.SLURRY_TANKS);
+        dropMachine(MSBlocks.AIR_COMPRESSOR.getBlock(), NBTConstants.ENERGY_CONTAINERS, NBTConstants.GAS_TANKS);
+        dropMachine(MSBlocks.RADIATION_IRRADIATOR.getBlock(), NBTConstants.ENERGY_CONTAINERS, NBTConstants.GAS_TANKS);
+        dropMachine(MSBlocks.SEAWATER_PUMP.getBlock(), NBTConstants.ENERGY_CONTAINERS, NBTConstants.FLUID_TANKS);
+        dropMachine(MSBlocks.CHEMICAL_DEMOLITION_MACHINE.getBlock(), NBTConstants.ENERGY_CONTAINERS, NBTConstants.GAS_TANKS);
+        dropMachine(MSBlocks.INFINITY_ORE_REPROCESSING.getBlock(), NBTConstants.ENERGY_CONTAINERS, NBTConstants.GAS_TANKS);
 
         dropSelf(MSBlocks.HIGH_QUALITY_CONCRETE.getBlock());
         dropSelf(MSBlocks.AQUA_HIGH_QUALITY_CONCRETE.getBlock());
@@ -85,6 +95,31 @@ public class MSBlockLootTables extends BlockLootSubProvider {
         add(MSBlocks.PINK_HIGH_QUALITY_CONCRETE_SLABS.getBlock(), this::createSlabItemTable);
     }
 
+    /**
+     * Same data Mekanism copies from its machines to the dropped item (BaseBlockLootTables#dropSelfWithContents, not shipped in the jar).
+     * No explosion condition, as the machines hold contents.
+     */
+    private void dropMachine(Block block, String... containerTags) {
+        CopyNbtFunction.Builder nbt = CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY);
+        String security = NBTConstants.COMPONENT_SECURITY + ".";
+        String mekData = NBTConstants.MEK_DATA + ".";
+        nbt.copy(security + NBTConstants.OWNER_UUID, mekData + NBTConstants.OWNER_UUID);
+        nbt.copy(security + NBTConstants.SECURITY_MODE, mekData + NBTConstants.SECURITY_MODE);
+        for (String tag : List.of(NBTConstants.COMPONENT_UPGRADE, NBTConstants.COMPONENT_CONFIG, NBTConstants.COMPONENT_EJECTOR, NBTConstants.CONTROL_TYPE)) {
+            nbt.copy(tag, mekData + tag);
+        }
+        for (String tag : containerTags) {
+            nbt.copy(tag, mekData + tag);
+        }
+        nbt.copy(NBTConstants.ITEMS, mekData + NBTConstants.ITEMS);
+        add(block, LootTable.lootTable().withPool(LootPool.lootPool()
+              .name("main")
+              .setRolls(ConstantValue.exactly(1))
+              .add(LootItem.lootTableItem(block)
+                    .apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY))
+                    .apply(nbt))));
+    }
+
     @Override
     protected Iterable<Block> getKnownBlocks() {
         return List.of(
@@ -93,6 +128,7 @@ public class MSBlockLootTables extends BlockLootSubProvider {
                 MSBlocks.RADIATION_IRRADIATOR.getBlock(),
                 MSBlocks.SEAWATER_PUMP.getBlock(),
                 MSBlocks.CHEMICAL_DEMOLITION_MACHINE.getBlock(),
+                MSBlocks.INFINITY_ORE_REPROCESSING.getBlock(),
 
                 MSBlocks.HIGH_QUALITY_CONCRETE.getBlock(),
                 MSBlocks.AQUA_HIGH_QUALITY_CONCRETE.getBlock(),
