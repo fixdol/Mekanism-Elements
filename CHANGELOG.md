@@ -1,5 +1,12 @@
 # ⚡ Mekanism: Elements — Changelog
 
+## 🚀 [3.0.32-1.21.1] 29/12/2026
+
+### Fixes
+- Breaking or wrenching a machine no longer deletes its upgrades, energy, chemicals, fluids, items, custom name, owner and security settings, side configuration or redstone control. Machines now keep them and restore them when placed again, like Mekanism's own machines.
+- The Infinity Ore Reprocessor now drops itself when retrieved with a Configurator or mined, instead of disappearing. Like the other machines of this mod, it has to be mined with an iron pickaxe or better (diamond is no longer needed).
+- The tooltip of the machine items now shows their stored contents and upgrades.
+
 ## 🚀 [3.0.31-1.21.1] 29/12/2026
 
 ### Changes
