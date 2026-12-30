@@ -1,5 +1,8 @@
 package fixdol.mekanismelements.common.tile.prefab;
 
+import fixdol.mekanismelements.common.tile.MSSideConfigHelper;
+import mekanism.common.registries.MekanismDataComponents;
+import net.minecraft.core.component.DataComponentGetter;
 import fixdol.mekanismelements.common.recipe.lookup.IMSRecipeLookupHandler;
 import fixdol.mekanismelements.common.recipe.lookup.monitor.MSRecipeCacheLookupMonitor;
 import mekanism.api.IContentsListener;
@@ -209,6 +212,12 @@ public abstract class MSTileEntityRecipeMachine<RECIPE extends MekanismRecipe<?>
     @Nullable
     protected IHeatCapacitorHolder getInitialHeatCapacitors(IContentsListener listener, IContentsListener recipeCacheListener, CachedAmbientTemperature ambientTemperature) {
         return null;
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter input) {
+        MSSideConfigHelper.clearStoredSides(getConfig(), input.get(MekanismDataComponents.SIDE_CONFIG));
+        super.applyImplicitComponents(input);
     }
 }
 

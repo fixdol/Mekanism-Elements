@@ -1,5 +1,12 @@
 package fixdol.mekanismelements.common.registries;
 
+import mekanism.common.attachments.component.AttachedEjector;
+import mekanism.common.registries.MekanismDataComponents;
+import mekanism.common.attachments.containers.ContainerType;
+import mekanism.common.attachments.containers.item.ItemSlotsBuilder;
+import mekanism.common.attachments.containers.chemical.ChemicalTanksBuilder;
+import mekanism.common.attachments.containers.fluid.FluidTanksBuilder;
+import net.minecraft.world.item.Item;
 import fixdol.mekanismelements.common.MekanismElements;
 import fixdol.mekanismelements.common.content.blocktype.MSMachine;
 import fixdol.mekanismelements.common.tile.machine.*;
@@ -92,13 +99,22 @@ public class MSBlocks {
     public static final BlockRegistryObject<Block,BlockItem> BROWN_HIGH_QUALITY_CONCRETE_SLABS;
     public static final BlockRegistryObject<Block,BlockItem> PINK_HIGH_QUALITY_CONCRETE_SLABS;
 
+    private static final int TANK_CAPACITY = 10_000;
+
     static {
-        ADSORPTION_SEPARATOR = BLOCKS.register("adsorption_separator",() -> new BlockTile.BlockTileModel<>(MSBlockTypes.ADSORPTION_SEPARATOR, properties -> properties.strength(3.5F, 16F).requiresCorrectToolForDrops().mapColor(BlockResourceInfo.STEEL.getMapColor())),ItemBlockTooltip::new);
-        AIR_COMPRESSOR = BLOCKS.register("air_compressor",() -> new BlockTile.BlockTileModel<>(MSBlockTypes.AIR_COMPRESSOR, properties -> properties.strength(3.5F, 16F).requiresCorrectToolForDrops().mapColor(BlockResourceInfo.STEEL.getMapColor())),ItemBlockTooltip::new);
-        CHEMICAL_DEMOLITION_MACHINE = BLOCKS.register("chemical_demolition_machine",() -> new BlockTile.BlockTileModel<>(MSBlockTypes.CHEMICAL_DEMOLITION_MACHINE, properties -> properties.strength(3.5F, 16F).requiresCorrectToolForDrops().mapColor(BlockResourceInfo.STEEL.getMapColor())),ItemBlockTooltip::new);
-        RADIATION_IRRADIATOR = BLOCKS.register("radiation_irradiator", () -> new BlockTile.BlockTileModel<>(MSBlockTypes.RADIATION_IRRADIATOR, properties -> properties.strength(3.5F, 16F).requiresCorrectToolForDrops().mapColor(BlockResourceInfo.STEEL.getMapColor())),ItemBlockTooltip::new);
-        SEAWATER_PUMP = BLOCKS.register("seawater_pump", () -> new BlockTile.BlockTileModel<>(MSBlockTypes.SEAWATER_PUMP, properties -> properties.strength(3.5F, 16F).requiresCorrectToolForDrops().mapColor(BlockResourceInfo.STEEL.getMapColor())),ItemBlockTooltip::new);
-        INFINITY_ORE_REPROCESSING = BLOCKS.register("infinity_ore_reprocessing", () -> new BlockTile.BlockTileModel<>(MSBlockTypes.INFINITY_ORE_REPROCESSING, properties -> properties.strength(3.5F, 16F).requiresCorrectToolForDrops().mapColor(BlockResourceInfo.STEEL.getMapColor())), ItemBlockTooltip::new);
+        ADSORPTION_SEPARATOR = BLOCKS.register("adsorption_separator",() -> new BlockTile.BlockTileModel<>(MSBlockTypes.ADSORPTION_SEPARATOR, properties -> properties.strength(3.5F, 16F).requiresCorrectToolForDrops().mapColor(BlockResourceInfo.STEEL.getMapColor())),MSBlocks::machineItem);
+        AIR_COMPRESSOR = BLOCKS.register("air_compressor",() -> new BlockTile.BlockTileModel<>(MSBlockTypes.AIR_COMPRESSOR, properties -> properties.strength(3.5F, 16F).requiresCorrectToolForDrops().mapColor(BlockResourceInfo.STEEL.getMapColor())),MSBlocks::machineItem);
+        CHEMICAL_DEMOLITION_MACHINE = BLOCKS.register("chemical_demolition_machine",() -> new BlockTile.BlockTileModel<>(MSBlockTypes.CHEMICAL_DEMOLITION_MACHINE, properties -> properties.strength(3.5F, 16F).requiresCorrectToolForDrops().mapColor(BlockResourceInfo.STEEL.getMapColor())),MSBlocks::machineItem);
+        RADIATION_IRRADIATOR = BLOCKS.register("radiation_irradiator", () -> new BlockTile.BlockTileModel<>(MSBlockTypes.RADIATION_IRRADIATOR, properties -> properties.strength(3.5F, 16F).requiresCorrectToolForDrops().mapColor(BlockResourceInfo.STEEL.getMapColor())),MSBlocks::machineItem);
+        SEAWATER_PUMP = BLOCKS.register("seawater_pump", () -> new BlockTile.BlockTileModel<>(MSBlockTypes.SEAWATER_PUMP, properties -> properties.strength(3.5F, 16F).requiresCorrectToolForDrops().mapColor(BlockResourceInfo.STEEL.getMapColor())),MSBlocks::machineItem);
+        INFINITY_ORE_REPROCESSING = BLOCKS.register("infinity_ore_reprocessing", () -> new BlockTile.BlockTileModel<>(MSBlockTypes.INFINITY_ORE_REPROCESSING, properties -> properties.strength(3.5F, 16F).requiresCorrectToolForDrops().mapColor(BlockResourceInfo.STEEL.getMapColor())), MSBlocks::machineItem);
+
+        attachContents(ADSORPTION_SEPARATOR, 3, 1, 1);
+        attachContents(AIR_COMPRESSOR, 3, 1, 0);
+        attachContents(CHEMICAL_DEMOLITION_MACHINE, 5, 1, 0);
+        attachContents(RADIATION_IRRADIATOR, 4, 2, 0);
+        attachContents(SEAWATER_PUMP, 3, 0, 1);
+        attachContents(INFINITY_ORE_REPROCESSING, 4, 1, 0);
 
         HIGH_QUALITY_CONCRETE = BUILDING_BLOCKS.register("high_quality_concrete", () -> new Block(BlockIdContext.properties().mapColor(DyeColor.LIGHT_GRAY).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(5.0F, 1200.0F)));
         AQUA_HIGH_QUALITY_CONCRETE = BUILDING_BLOCKS.register("aqua_high_quality_concrete", () -> new Block(BlockIdContext.properties().mapColor(DyeColor.LIGHT_BLUE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(5.0F, 1200.0F)));
@@ -176,5 +192,39 @@ public class MSBlocks {
     private static <BLOCK extends Block & IHasDescription> BlockRegistryObject<BLOCK, ItemBlockTooltip<BLOCK>> registerBlock(String name,
                                                                                                                              Supplier<? extends BLOCK> blockSupplier, Rarity rarity) {
         return BLOCKS.register(name, blockSupplier, (block, props) -> new ItemBlockTooltip<>(block, props.rarity(rarity)));
+    }
+
+    /**
+     * Block item as Mekanism declares it for its machines: detailed tooltip and default ejector component.
+     */
+    private static <BLOCK extends Block & IHasDescription> ItemBlockTooltip<BLOCK> machineItem(BLOCK block, Item.Properties properties) {
+        return new ItemBlockTooltip<>(block, true, properties.component(MekanismDataComponents.EJECTOR, AttachedEjector.DEFAULT));
+    }
+
+    /**
+     * Item side of the machine's inventory and tanks, in the same order and amount as the tile has them.
+     */
+    private static <ITEM extends Item> void attachContents(BlockRegistryObject<?, ITEM> machine, int slots, int chemicalTanks, int fluidTanks) {
+        machine.forItemHolder(holder -> {
+            holder.addAttachmentOnlyContainers(ContainerType.ITEM, () -> ItemSlotsBuilder.builder().addBasic(slots).build());
+            if (chemicalTanks > 0) {
+                holder.addAttachmentOnlyContainers(ContainerType.CHEMICAL, () -> {
+                    ChemicalTanksBuilder builder = ChemicalTanksBuilder.builder();
+                    for (int i = 0; i < chemicalTanks; i++) {
+                        builder.addBasic(TANK_CAPACITY);
+                    }
+                    return builder.build();
+                });
+            }
+            if (fluidTanks > 0) {
+                holder.addAttachmentOnlyContainers(ContainerType.FLUID, () -> {
+                    FluidTanksBuilder builder = FluidTanksBuilder.builder();
+                    for (int i = 0; i < fluidTanks; i++) {
+                        builder.addBasic(TANK_CAPACITY);
+                    }
+                    return builder.build();
+                });
+            }
+        });
     }
 }

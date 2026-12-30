@@ -1,5 +1,8 @@
 package fixdol.mekanismelements.common.tile.machine;
 
+import fixdol.mekanismelements.common.tile.MSSideConfigHelper;
+import mekanism.common.registries.MekanismDataComponents;
+import net.minecraft.core.component.DataComponentGetter;
 import mekanism.common.tile.component.config.DataType;
 import mekanism.common.attachments.containers.ContainerType;
 import mekanism.common.tile.component.config.ConfigInfo;
@@ -220,6 +223,12 @@ public class TileEntitySeawaterPump extends TileEntityConfigurableMachine implem
 
     public MachineEnergyContainer<TileEntitySeawaterPump> getEnergyContainer() {
         return energyContainer;
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter input) {
+        MSSideConfigHelper.clearStoredSides(getConfig(), input.get(MekanismDataComponents.SIDE_CONFIG));
+        super.applyImplicitComponents(input);
     }
 }
 
