@@ -1,8 +1,9 @@
 Mekanism: Elements
-[![CurseForge](https://cf.way2muchnoise.eu/versions/1103224.svg)](https://www.curseforge.com/minecraft/mc-mods/mekanism-elements)
-[![CurseForge](https://cf.way2muchnoise.eu/1103224.svg)](https://www.curseforge.com/minecraft/mc-mods/mekanism-elements)
 
-Mekanism: Elements is a mod that adds many scientific elements to Mekanism
+[![Mekanism Elements](http://cf.way2muchnoise.eu/full_1103224.svg)](https://www.curseforge.com/minecraft/mc-mods/mekanism-elements)
+[![](http://cf.way2muchnoise.eu/versions/1103224.svg)](https://www.curseforge.com/minecraft/mc-mods/mekanism-elements)
+
+kanism: Elements is a mod that adds many scientific elements to Mekanism
 
 This mod cannot run without the Mekanism
 
