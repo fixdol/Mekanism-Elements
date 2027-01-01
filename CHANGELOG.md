@@ -1,5 +1,13 @@
 # ⚡ Mekanism: Elements — Changelog
 
+## 🚀 [3.0.33-1.21.1] 31/12/2026
+
+### Fixes
+- Fixed a crash on client and server with Mekanism 10.7.20 or newer when the Adsorption Separator, Chemical Demolition Machine or Radiation Irradiator were loaded ([#26](https://github.com/fixdol/Mekanism-Elements/issues/26)). Fix from [#27](https://github.com/fixdol/Mekanism-Elements/pull/27) by [community-love-forall](https://github.com/community-love-forall).
+
+### Changes
+- Mekanism and Mekanism Generators 10.7.20 or newer are now required.
+
 ## 🚀 [3.0.32-1.21.1] 29/12/2026
 
 ### Fixes
